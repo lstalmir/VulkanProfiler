@@ -52,6 +52,12 @@
 [submodule "External/rapidyaml"]
 	path = External/rapidyaml
 	url = https://github.com/biojppm/rapidyaml
+[submodule "External/metrics-library"]
+	path = External/metrics-library
+	url = https://github.com/intel/metrics-library
+[submodule "External/SDL"]
+	path = External/SDL
+	url = https://github.com/libsdl-org/SDL
 [submodule "External/scnlib"]
 	path = External/scnlib
 	url = https://github.com/eliaskosunen/scnlib

@@ -23,6 +23,7 @@
 #include "profiler/profiler_memory_manager.h"
 
 #include <vector>
+#include <memory>
 
 #include <vulkan/vulkan.h>
 
@@ -44,6 +45,9 @@ namespace Profiler
     {
     public:
         virtual ~OverlayLayerPlatformBackend() = default;
+
+        virtual bool PrepareImGuiBackend() = 0;
+        virtual void DestroyImGuiBackend() = 0;
 
         virtual void NewFrame() = 0;
 
@@ -87,17 +91,17 @@ namespace Profiler
         float GetDPIScale() const override;
         ImVec2 GetRenderArea() const override;
 
-        uint64_t CreateImage( int width, int height, const void* pData ) override;
-        void DestroyImage( uint64_t image ) override;
+        int CreateImage( int width, int height, const void* pData ) override;
+        void DestroyImage( int image ) override;
         void CreateFontsImage() override;
         void DestroyFontsImage() override;
+        uint64_t GetImageHandle( int image ) override;
 
     private:
         VkDevice_Object* m_pDevice;
         VkQueue_Object* m_pGraphicsQueue;
 
         VkCommandPool m_CommandPool;
-        VkDescriptorPool m_DescriptorPool;
 
         DeviceProfilerMemoryManager m_MemoryManager;
 
@@ -106,7 +110,7 @@ namespace Profiler
         bool m_ResetBackendsBeforeNextFrame : 1;
         bool m_VulkanBackendInitialized : 1;
 
-        OverlayLayerPlatformBackend* m_pPlatformBackend;
+        std::shared_ptr<OverlayLayerPlatformBackend> m_pPlatformBackend;
 
         VkSurfaceKHR m_Surface;
         VkSwapchainKHR m_Swapchain;
@@ -125,10 +129,11 @@ namespace Profiler
         VkFence m_LastSubmittedFence;
 
         VkEvent m_ResourcesUploadEvent;
-        VkSampler m_LinearSampler;
 
         struct ImageResource;
         std::vector<ImageResource> m_ImageResources;
+
+        static constexpr uint32_t m_scMaxImageCount = 16;
 
         struct ImageResource
         {
@@ -155,6 +160,8 @@ namespace Profiler
 
         VkResult InitializeImage( ImageResource& image, int width, int height, const void* pData );
         void DestroyImage( ImageResource& image );
+        bool RecreateImageDescriptors();
+        ImageResource* GetImageResource( int id );
 
         void RecordImageUploadCommands( VkCommandBuffer commandBuffer, ImageResource& image );
         void TransitionImageLayout( VkCommandBuffer commandBuffer, ImageResource& image, VkImageLayout oldLayout, VkImageLayout newLayout );

@@ -60,19 +60,25 @@ set (INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 add_subdirectory (googletest)
 
 # intel/metrics-discovery
+if (PROFILER_WITH_INTEL_METRICS AND PROFILER_ARCH_X86)
 add_library (metrics-discovery INTERFACE)
 target_include_directories (metrics-discovery
     INTERFACE metrics-discovery/inc/common/instrumentation/api)
 
+# intel/metrics-library
+add_library (metrics-library INTERFACE)
+target_include_directories (metrics-library
+    INTERFACE metrics-library/inc/common/instrumentation/api)
+
 if (UNIX)
-    function (build_metrics_discovery)
+    function (build_intel_metrics_libraries)
         # libdrm development package is required to build the metrics library.
         find_library (libdrm drm)
         if (${libdrm} STREQUAL libdrm-NOTFOUND)
             message (WARNING "libdrm not found - Intel metrics-discovery library will not be included in the package")
             return ()
         endif ()
-        # Metrics-discovery supports only release and debug build types.
+        # Metrics-discovery and metrics-library support only release and debug build types.
         if (CMAKE_BUILD_TYPE)
             string (TOLOWER ${CMAKE_BUILD_TYPE} CMAKE_BUILD_TYPE)
         endif ()
@@ -80,16 +86,23 @@ if (UNIX)
             set (CMAKE_BUILD_TYPE "release")
         endif ()
         add_subdirectory (metrics-discovery)
+        add_subdirectory (metrics-library)
     endfunction ()
 
-    build_metrics_discovery()
+    build_intel_metrics_libraries()
 
     # Include the library in the installed package.
     if (TARGET metrics_discovery)
         add_dependencies (metrics-discovery metrics_discovery)
         list (APPEND _PROFILER_INSTALL_EXTERNAL_TARGETS metrics_discovery)
     endif ()
+
+    if (TARGET metrics_library)
+        add_dependencies (metrics-library metrics_library)
+        list (APPEND _PROFILER_INSTALL_EXTERNAL_TARGETS metrics_library)
+    endif ()
 endif ()
+endif () # PROFILER_WITH_INTEL_METRICS
 
 # KhronosGroup/Vulkan-Headers
 execute_process (COMMAND "${CMAKE_COMMAND}"
@@ -158,6 +171,7 @@ endfunction ()
 build_rapidyaml()
 
 # nvidia/nvperf
+if (PROFILER_WITH_NV_METRICS)
 function (build_nvperf_sdk)
     # Generate metrics configuration headers:
     file (GLOB nvperf_metric_configurations_dirs LIST_DIRECTORIES TRUE CONFIGURE_DEPENDS
@@ -207,6 +221,7 @@ function (build_nvperf_sdk)
 endfunction ()
 
 build_nvperf_sdk()
+endif () # PROFILER_WITH_NV_METRICS
 
 # ocornut/imgui
 set (imgui_backends
@@ -230,7 +245,9 @@ target_include_directories (imgui
     PUBLIC imgui/misc/cpp)
 
 target_compile_definitions (imgui
-    PUBLIC IMGUI_USER_CONFIG="${CMAKE_CURRENT_SOURCE_DIR}/imgui_config.h"
+    PUBLIC IMGUI_USER_CONFIG="${CMAKE_CURRENT_SOURCE_DIR}/config/imgui/imgui_config.h"
+    PUBLIC IMGUI_USER_H_FILENAME="${CMAKE_CURRENT_SOURCE_DIR}/config/imgui/imgui_user.h"
+    PUBLIC IMGUI_INCLUDE_IMGUI_USER_H=1
     PRIVATE VK_NO_PROTOTYPES=1)
 
 target_link_libraries (imgui
@@ -276,5 +293,21 @@ target_link_libraries (implot
 add_library (stb INTERFACE)
 target_include_directories (stb
     INTERFACE stb)
+
+# libsdl-org/SDL
+set (SDL_STATIC ON CACHE BOOL "" FORCE)
+set (SDL_SHARED OFF CACHE BOOL "" FORCE)
+set (SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+
+set (SDL_AUDIO OFF CACHE BOOL "" FORCE)
+set (SDL_CAMERA OFF CACHE BOOL "" FORCE)
+set (SDL_SENSOR OFF CACHE BOOL "" FORCE)
+set (SDL_POWER OFF CACHE BOOL "" FORCE)
+set (SDL_HIDAPI OFF CACHE BOOL "" FORCE)
+
+set (SDL_OFFSCREEN OFF CACHE BOOL "" FORCE)
+set (SDL_OPENGLES OFF CACHE BOOL "" FORCE)
+
+add_subdirectory (SDL)
 
 set (PROFILER_INSTALL_EXTERNAL_TARGETS ${_PROFILER_INSTALL_EXTERNAL_TARGETS} PARENT_SCOPE)
