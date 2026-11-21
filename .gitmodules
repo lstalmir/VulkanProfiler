@@ -58,3 +58,6 @@
 [submodule "External/SDL"]
 	path = External/SDL
 	url = https://github.com/libsdl-org/SDL
+[submodule "External/scnlib"]
+	path = External/scnlib
+	url = https://github.com/eliaskosunen/scnlib
