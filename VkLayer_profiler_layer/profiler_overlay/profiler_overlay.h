@@ -24,7 +24,6 @@
 #include "profiler/profiler_counters.h"
 #include "profiler/profiler_helpers.h"
 #include "profiler/profiler_stat_comparators.h"
-#include "profiler_helpers/profiler_string.h"
 #include "profiler_helpers/profiler_memory_comparator.h"
 #include "profiler_helpers/profiler_time_helpers.h"
 #include "profiler_overlay_backend.h"

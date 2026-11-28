@@ -22,6 +22,7 @@
 #include "profiler_overlay_shader_view.h"
 #include "profiler/profiler_frontend.h"
 #include "profiler_trace/profiler_trace.h"
+#include "profiler_helpers/profiler_string.h"
 #include "profiler_helpers/profiler_string_serializer.h"
 #include "profiler_helpers/profiler_csv_helpers.h"
 #include "profiler_helpers/profiler_metrics_set_file.h"
@@ -39,8 +40,6 @@
 #include <imgui_internal.h>
 #include <ImGuiFileDialog.h>
 #include <implot.h>
-
-#include <fmt/format.h>
 
 #include "utils/lockable_unordered_map.h"
 
@@ -382,7 +381,7 @@ namespace Profiler
         const VkPhysicalDeviceProperties& deviceProperties = m_Frontend.GetPhysicalDeviceProperties();
 
         // Set main window title
-        m_Title = fmt::format( "{0} - {1}###VkProfiler",
+        m_Title = Str::Format( "{0} - {1}###VkProfiler",
             Lang::WindowName,
             deviceProperties.deviceName );
 
@@ -1558,7 +1557,7 @@ namespace Profiler
             bool incrementIteratorAtEnd = true;
 
             std::shared_ptr<DeviceProfilerFrameData> pFrame = *frameIt;
-            String frameName = fmt::format(
+            auto& frameName = Str::Format(
                 "{} #{} ({:.2f} {})###Selectable_frame_{}",
                 m_pFrameStr,
                 pFrame->m_CPU.m_FrameIndex,
@@ -1578,7 +1577,7 @@ namespace Profiler
             ImGui::SameLine( ImGui::GetContentRegionAvail().x - buttonSize.x );
             ImGui::PushStyleColor( ImGuiCol_Button, { 0.0f, 0.0f, 0.0f, 0.0f } );
 
-            String snapshotButtonId = fmt::format( "##SnapshotButton_{}", frameIndex );
+            auto& snapshotButtonId = Str::Format( "##SnapshotButton_{}", frameIndex );
 
             auto snapshotIt = std::find( m_pSnapshots.begin(), m_pSnapshots.end(), pFrame );
             if( snapshotIt == m_pSnapshots.end() )
@@ -1917,7 +1916,7 @@ namespace Profiler
             m_ReferenceTopPipelines.clear();
 
             const uint32_t frameIndex = m_pData->m_CPU.m_FrameIndex;
-            m_ReferenceTopPipelinesShortDescription = fmt::format( "{} #{}", m_pFrameStr, frameIndex );
+            m_ReferenceTopPipelinesShortDescription = Str::Format( "{} #{}", m_pFrameStr, frameIndex );
             m_ReferenceTopPipelinesFullDescription.clear();
 
             for( const DeviceProfilerPipelineData& pipeline : m_pData->m_TopPipelines )
@@ -2329,7 +2328,7 @@ namespace Profiler
             for( VkCommandBufferHandle commandBuffer : uniqueCommandBuffers )
             {
                 String commandBufferName = m_pStringSerializer->GetName( commandBuffer );
-                String commandBufferNameWithHandle = fmt::format(
+                auto& commandBufferNameWithHandle = Str::Format(
                     "{}##{}",
                     commandBufferName,
                     commandBuffer.GetHandleAsUint64() );
@@ -2337,7 +2336,7 @@ namespace Profiler
                 if( ImGuiX::TSelectable( commandBufferNameWithHandle.c_str(), m_PerformanceQueryCommandBufferFilter, commandBuffer ) )
                 {
                     // Selection changed.
-                    m_PerformanceQueryCommandBufferFilterName = std::move( commandBufferName.str() );
+                    m_PerformanceQueryCommandBufferFilterName = std::move( commandBufferName ).str();
                 }
             }
 
@@ -2407,7 +2406,7 @@ namespace Profiler
                 }
 
                 // Create a name that includes the metrics set index to differentiate between sets with the same name.
-                String metricsSetNameWithId = fmt::format(
+                auto& metricsSetNameWithId = Str::Format(
                     "{}##{}",
                     pMetricsSet->m_Properties.name,
                     pMetricsSet->m_MetricsSetIndex );
@@ -4146,12 +4145,12 @@ namespace Profiler
                     }
 
                     ImGui::TableNextColumn();
-                    objectName = fmt::format( "{}###{}",
+                    auto& objectNameWithId = Str::Format( "{}###{}",
                         objectName,
                         m_pStringSerializer->GetObjectID( object ) );
 
                     bool selectionChanged = false;
-                    if( ImGui::Selectable( objectName.c_str(), pSelected, ImGuiSelectableFlags_SpanAllColumns ) )
+                    if( ImGui::Selectable( objectNameWithId.c_str(), pSelected, ImGuiSelectableFlags_SpanAllColumns ) )
                     {
                         selectionChanged = true;
                     }
@@ -5240,14 +5239,14 @@ namespace Profiler
                     }
 
                     row.clear();
-                    row.push_back( fmt::format( "{:#016x}", bufferHandle.GetHandleAsUint64() ) );
+                    row.push_back( Str::Format( "{:#016x}", bufferHandle.GetHandleAsUint64() ) );
                     row.push_back( bufferName );
-                    row.push_back( fmt::format( "{:#08x}", buffer.m_BufferFlags ) );
-                    row.push_back( fmt::format( "{}", buffer.m_BufferSize ) );
+                    row.push_back( Str::Format( "{:#08x}", buffer.m_BufferFlags ) );
+                    row.push_back( Str::Format( "{}", buffer.m_BufferSize ) );
                     row.push_back( m_pStringSerializer->GetBufferUsageFlagNames( buffer.m_BufferUsage ) );
-                    row.push_back( fmt::format( "{}", buffer.m_MemoryRequirements.size ) );
-                    row.push_back( fmt::format( "{}", buffer.m_MemoryRequirements.alignment ) );
-                    row.push_back( fmt::format( "{:#08x}", buffer.m_MemoryRequirements.memoryTypeBits ) );
+                    row.push_back( Str::Format( "{}", buffer.m_MemoryRequirements.size ) );
+                    row.push_back( Str::Format( "{}", buffer.m_MemoryRequirements.alignment ) );
+                    row.push_back( Str::Format( "{:#08x}", buffer.m_MemoryRequirements.memoryTypeBits ) );
 
                     const size_t memoryBindingCount = buffer.GetMemoryBindingCount();
                     const auto* pMemoryBindings = buffer.GetMemoryBindings();
@@ -5261,17 +5260,17 @@ namespace Profiler
                             row.resize( initialRowSize );
 
                             const auto& binding = pMemoryBindings[i];
-                            row.push_back( fmt::format( "{:#016x}", binding.m_Memory.GetHandleAsUint64() ) );
-                            row.push_back( fmt::format( "{}", binding.m_MemoryOffset ) );
-                            row.push_back( fmt::format( "{}", binding.m_BufferOffset ) );
-                            row.push_back( fmt::format( "{}", binding.m_Size ) );
+                            row.push_back( Str::Format( "{:#016x}", binding.m_Memory.GetHandleAsUint64() ) );
+                            row.push_back( Str::Format( "{}", binding.m_MemoryOffset ) );
+                            row.push_back( Str::Format( "{}", binding.m_BufferOffset ) );
+                            row.push_back( Str::Format( "{}", binding.m_Size ) );
 
                             auto memoryAllocationIt = pData->m_Memory.m_Allocations.find( binding.m_Memory );
                             if( memoryAllocationIt != pData->m_Memory.m_Allocations.end() )
                             {
                                 const auto& memoryData = memoryAllocationIt->second;
-                                row.push_back( fmt::format( "{}", memoryData.m_HeapIndex ) );
-                                row.push_back( fmt::format( "{}", memoryData.m_TypeIndex ) );
+                                row.push_back( Str::Format( "{}", memoryData.m_HeapIndex ) );
+                                row.push_back( Str::Format( "{}", memoryData.m_TypeIndex ) );
                                 row.push_back( m_pStringSerializer->GetMemoryPropertyFlagNames( memoryProperties.memoryTypes[memoryData.m_TypeIndex].propertyFlags ) );
                             }
 
@@ -5340,21 +5339,21 @@ namespace Profiler
                     }
 
                     row.clear();
-                    row.push_back( fmt::format( "{:#016x}", imageHandle.GetHandleAsUint64() ) );
+                    row.push_back( Str::Format( "{:#016x}", imageHandle.GetHandleAsUint64() ) );
                     row.push_back( imageName );
-                    row.push_back( fmt::format( "{:#08x}", image.m_ImageFlags ) );
+                    row.push_back( Str::Format( "{:#08x}", image.m_ImageFlags ) );
                     row.push_back( m_pStringSerializer->GetImageTypeName( image.m_ImageType, image.m_ImageFlags, image.m_ImageArrayLayers ) );
                     row.push_back( m_pStringSerializer->GetFormatName( image.m_ImageFormat ) );
-                    row.push_back( fmt::format( "{}", image.m_ImageExtent.width ) );
-                    row.push_back( fmt::format( "{}", image.m_ImageExtent.height ) );
-                    row.push_back( fmt::format( "{}", image.m_ImageExtent.depth ) );
-                    row.push_back( fmt::format( "{}", image.m_ImageMipLevels ) );
-                    row.push_back( fmt::format( "{}", image.m_ImageArrayLayers ) );
+                    row.push_back( Str::Format( "{}", image.m_ImageExtent.width ) );
+                    row.push_back( Str::Format( "{}", image.m_ImageExtent.height ) );
+                    row.push_back( Str::Format( "{}", image.m_ImageExtent.depth ) );
+                    row.push_back( Str::Format( "{}", image.m_ImageMipLevels ) );
+                    row.push_back( Str::Format( "{}", image.m_ImageArrayLayers ) );
                     row.push_back( m_pStringSerializer->GetImageUsageFlagNames( image.m_ImageUsage ) );
                     row.push_back( m_pStringSerializer->GetImageTilingName( image.m_ImageTiling ) );
-                    row.push_back( fmt::format( "{}", image.m_MemoryRequirements.size ) );
-                    row.push_back( fmt::format( "{}", image.m_MemoryRequirements.alignment ) );
-                    row.push_back( fmt::format( "{:#08x}", image.m_MemoryRequirements.memoryTypeBits ) );
+                    row.push_back( Str::Format( "{}", image.m_MemoryRequirements.size ) );
+                    row.push_back( Str::Format( "{}", image.m_MemoryRequirements.alignment ) );
+                    row.push_back( Str::Format( "{:#08x}", image.m_MemoryRequirements.memoryTypeBits ) );
 
                     const size_t memoryBindingCount = image.GetMemoryBindingCount();
                     const auto* pMemoryBindings = image.GetMemoryBindings();
@@ -5372,9 +5371,9 @@ namespace Profiler
 
                             if( binding.m_Type == DeviceProfilerImageMemoryBindingType::eOpaque )
                             {
-                                row.push_back( fmt::format( "{}", binding.m_Opaque.m_MemoryOffset ) );
-                                row.push_back( fmt::format( "{}", binding.m_Opaque.m_ImageOffset ) );
-                                row.push_back( fmt::format( "{}", binding.m_Opaque.m_Size ) );
+                                row.push_back( Str::Format( "{}", binding.m_Opaque.m_MemoryOffset ) );
+                                row.push_back( Str::Format( "{}", binding.m_Opaque.m_ImageOffset ) );
+                                row.push_back( Str::Format( "{}", binding.m_Opaque.m_Size ) );
                                 row.resize( columns.size() - 4 );
                                 memory = binding.m_Opaque.m_Memory;
                             }
@@ -5382,20 +5381,20 @@ namespace Profiler
                             if( binding.m_Type == DeviceProfilerImageMemoryBindingType::eBlock )
                             {
                                 row.resize( row.size() + 3 );
-                                row.push_back( fmt::format( "{}", binding.m_Block.m_MemoryOffset ) );
-                                row.push_back( fmt::format( "{}", binding.m_Block.m_ImageOffset.x ) );
-                                row.push_back( fmt::format( "{}", binding.m_Block.m_ImageOffset.y ) );
-                                row.push_back( fmt::format( "{}", binding.m_Block.m_ImageOffset.z ) );
-                                row.push_back( fmt::format( "{}", binding.m_Block.m_ImageExtent.width ) );
-                                row.push_back( fmt::format( "{}", binding.m_Block.m_ImageExtent.height ) );
-                                row.push_back( fmt::format( "{}", binding.m_Block.m_ImageExtent.depth ) );
+                                row.push_back( Str::Format( "{}", binding.m_Block.m_MemoryOffset ) );
+                                row.push_back( Str::Format( "{}", binding.m_Block.m_ImageOffset.x ) );
+                                row.push_back( Str::Format( "{}", binding.m_Block.m_ImageOffset.y ) );
+                                row.push_back( Str::Format( "{}", binding.m_Block.m_ImageOffset.z ) );
+                                row.push_back( Str::Format( "{}", binding.m_Block.m_ImageExtent.width ) );
+                                row.push_back( Str::Format( "{}", binding.m_Block.m_ImageExtent.height ) );
+                                row.push_back( Str::Format( "{}", binding.m_Block.m_ImageExtent.depth ) );
                                 row.push_back( m_pStringSerializer->GetImageAspectFlagNames( binding.m_Block.m_ImageSubresource.aspectMask ) );
-                                row.push_back( fmt::format( "{}", binding.m_Block.m_ImageSubresource.mipLevel ) );
-                                row.push_back( fmt::format( "{}", binding.m_Block.m_ImageSubresource.arrayLayer ) );
+                                row.push_back( Str::Format( "{}", binding.m_Block.m_ImageSubresource.mipLevel ) );
+                                row.push_back( Str::Format( "{}", binding.m_Block.m_ImageSubresource.arrayLayer ) );
                                 memory = binding.m_Block.m_Memory;
                             }
 
-                            row.push_back( fmt::format( "{:#016x}", memory.GetHandleAsUint64() ) );
+                            row.push_back( Str::Format( "{:#016x}", memory.GetHandleAsUint64() ) );
 
                             if( memory != VK_NULL_HANDLE )
                             {
@@ -5403,8 +5402,8 @@ namespace Profiler
                                 if( memoryAllocationIt != pData->m_Memory.m_Allocations.end() )
                                 {
                                     const auto& memoryData = memoryAllocationIt->second;
-                                    row.push_back( fmt::format( "{}", memoryData.m_HeapIndex ) );
-                                    row.push_back( fmt::format( "{}", memoryData.m_TypeIndex ) );
+                                    row.push_back( Str::Format( "{}", memoryData.m_HeapIndex ) );
+                                    row.push_back( Str::Format( "{}", memoryData.m_TypeIndex ) );
                                     row.push_back( m_pStringSerializer->GetMemoryPropertyFlagNames( memoryProperties.memoryTypes[memoryData.m_TypeIndex].propertyFlags ) );
                                 }
                             }
@@ -5449,13 +5448,13 @@ namespace Profiler
                     }
 
                     row.clear();
-                    row.push_back( fmt::format( "{:#016x}", accelerationStructureHandle.GetHandleAsUint64() ) );
+                    row.push_back( Str::Format( "{:#016x}", accelerationStructureHandle.GetHandleAsUint64() ) );
                     row.push_back( accelerationStructureName );
-                    row.push_back( fmt::format( "{:#08x}", accelerationStructure.m_Flags ) );
+                    row.push_back( Str::Format( "{:#08x}", accelerationStructure.m_Flags ) );
                     row.push_back( m_pStringSerializer->GetAccelerationStructureTypeName( accelerationStructure.m_Type ) );
-                    row.push_back( fmt::format( "{:#016x}", accelerationStructure.m_Buffer.GetHandleAsUint64() ) );
-                    row.push_back( fmt::format( "{}", accelerationStructure.m_Offset ) );
-                    row.push_back( fmt::format( "{}", accelerationStructure.m_Size ) );
+                    row.push_back( Str::Format( "{:#016x}", accelerationStructure.m_Buffer.GetHandleAsUint64() ) );
+                    row.push_back( Str::Format( "{}", accelerationStructure.m_Offset ) );
+                    row.push_back( Str::Format( "{}", accelerationStructure.m_Size ) );
 
                     row.resize( columns.size() );
                     serializer.WriteRow( row );
@@ -5489,13 +5488,13 @@ namespace Profiler
                     }
 
                     row.clear();
-                    row.push_back( fmt::format( "{:#016x}", micromapHandle.GetHandleAsUint64() ) );
+                    row.push_back( Str::Format( "{:#016x}", micromapHandle.GetHandleAsUint64() ) );
                     row.push_back( micromapName );
-                    row.push_back( fmt::format( "{:#08x}", micromap.m_Flags ) );
+                    row.push_back( Str::Format( "{:#08x}", micromap.m_Flags ) );
                     row.push_back( m_pStringSerializer->GetMicromapTypeName( micromap.m_Type ) );
-                    row.push_back( fmt::format( "{:#016x}", micromap.m_Buffer.GetHandleAsUint64() ) );
-                    row.push_back( fmt::format( "{}", micromap.m_Offset ) );
-                    row.push_back( fmt::format( "{}", micromap.m_Size ) );
+                    row.push_back( Str::Format( "{:#016x}", micromap.m_Buffer.GetHandleAsUint64() ) );
+                    row.push_back( Str::Format( "{}", micromap.m_Offset ) );
+                    row.push_back( Str::Format( "{}", micromap.m_Size ) );
 
                     row.resize( columns.size() );
                     serializer.WriteRow( row );
@@ -6202,14 +6201,14 @@ namespace Profiler
                                 // Prefer shader module file name if available.
                                 if( pShader->m_pShaderModule && pShader->m_pShaderModule->m_pFileName )
                                 {
-                                    shaderName = fmt::format(
+                                    shaderName = Str::Format(
                                         "{} ({})",
                                         pShader->m_pShaderModule->m_pFileName,
                                         pShader->m_EntryPoint );
                                 }
                                 else
                                 {
-                                    shaderName = fmt::format(
+                                    shaderName = Str::Format(
                                         "{:08X} ({})",
                                         pShader->m_Hash,
                                         pShader->m_EntryPoint );
@@ -7176,7 +7175,7 @@ namespace Profiler
             const DeviceProfilerFrameData& frameData =
                 *reinterpret_cast<const DeviceProfilerFrameData*>( data.userData );
 
-            regionName = fmt::format( "{} #{}", m_pFrameStr, frameData.m_CPU.m_FrameIndex );
+            regionName = Str::Format( "{} #{}", m_pFrameStr, frameData.m_CPU.m_FrameIndex );
             regionDuration = GetDuration( frameData.m_BeginTimestamp, frameData.m_EndTimestamp );
             break;
         }
@@ -7692,7 +7691,7 @@ namespace Profiler
                 UpdatePerformanceQueryMetricsSetFilterResults( pMetricsSet );
 
                 m_SerializationSucceeded = true;
-                m_SerializationMessage = fmt::format(
+                m_SerializationMessage = Str::Format(
                     "Performance metrics set loaded successfully ({} / {} counters found).\n{}",
                     actualMetricsCount,
                     file.GetCounterCount(),
@@ -9071,7 +9070,7 @@ namespace Profiler
     \***********************************************************************************/
     std::string ProfilerOverlayOutput::GetFrameName( const std::shared_ptr<DeviceProfilerFrameData>& pFrameData, const char* pContextName, uint32_t frameIndex, bool indent ) const
     {
-        return fmt::format( "{}{} #{}###{}{}",
+        return Str::Format( "{}{} #{}###{}{}",
             indent ? "   " : "",
             m_pFrameStr,
             pFrameData->m_CPU.m_FrameIndex,

@@ -20,6 +20,7 @@
 
 #include "profiler_json.h"
 #include "profiler/profiler_data.h"
+#include "profiler_helpers/profiler_string.h"
 #include "profiler_helpers/profiler_string_serializer.h"
 #include "profiler_layer_objects/VkObject.h"
 
@@ -76,8 +77,8 @@ namespace Profiler
         propertiesBuilder
             .Add( "apiVersion", m_pStringSerializer->GetVersion( properties.apiVersion ) )
             .Add( "driverVersion", m_pStringSerializer->GetVersion( properties.driverVersion ) )
-            .Add( "vendorID", fmt::format( "0x{:04X}", properties.vendorID ) )
-            .Add( "deviceID", fmt::format( "0x{:04X}", properties.deviceID ) )
+            .Add( "vendorID", Str::Format( "0x{:04X}", properties.vendorID ) )
+            .Add( "deviceID", Str::Format( "0x{:04X}", properties.deviceID ) )
             .Add( "deviceType", m_pStringSerializer->GetDeviceTypeName( properties.deviceType ) )
             .Add( "deviceName", properties.deviceName );
     }
@@ -795,7 +796,7 @@ namespace Profiler
                 .Add( "rasterizationSamples", static_cast<uint32_t>( state.rasterizationSamples ) )
                 .Add( "sampleShadingEnable", static_cast<bool>( state.sampleShadingEnable ) )
                 .Add( "minSampleShading", state.minSampleShading )
-                .Add( "sampleMask", fmt::format( "0x{:08X}", state.pSampleMask ? *state.pSampleMask : 0xFFFFFFFF ) )
+                .Add( "sampleMask", Str::Format( "0x{:08X}", state.pSampleMask ? *state.pSampleMask : 0xFFFFFFFF ) )
                 .Add( "alphaToCoverageEnable", static_cast<bool>( state.alphaToCoverageEnable ) )
                 .Add( "alphaToOneEnable", static_cast<bool>( state.alphaToOneEnable ) );
         }
@@ -819,9 +820,9 @@ namespace Profiler
                 .Add( "passOp", static_cast<uint32_t>( state.front.passOp ) )
                 .Add( "depthFailOp", static_cast<uint32_t>( state.front.depthFailOp ) )
                 .Add( "compareOp", m_pStringSerializer->GetCompareOpName( state.front.compareOp ) )
-                .Add( "compareMask", fmt::format( "0x{:02X}", state.front.compareMask ) )
-                .Add( "writeMask", fmt::format( "0x{:02X}", state.front.writeMask ) )
-                .Add( "reference", fmt::format( "0x{:02X}", state.front.reference ) );
+                .Add( "compareMask", Str::Format( "0x{:02X}", state.front.compareMask ) )
+                .Add( "writeMask", Str::Format( "0x{:02X}", state.front.writeMask ) )
+                .Add( "reference", Str::Format( "0x{:02X}", state.front.reference ) );
 
             depthStencilStateBuilder
                 .AddObject( "back" )
@@ -829,9 +830,9 @@ namespace Profiler
                 .Add( "passOp", static_cast<uint32_t>( state.back.passOp ) )
                 .Add( "depthFailOp", static_cast<uint32_t>( state.back.depthFailOp ) )
                 .Add( "compareOp", m_pStringSerializer->GetCompareOpName( state.back.compareOp ) )
-                .Add( "compareMask", fmt::format( "0x{:02X}", state.back.compareMask ) )
-                .Add( "writeMask", fmt::format( "0x{:02X}", state.back.writeMask ) )
-                .Add( "reference", fmt::format( "0x{:02X}", state.back.reference ) );
+                .Add( "compareMask", Str::Format( "0x{:02X}", state.back.compareMask ) )
+                .Add( "writeMask", Str::Format( "0x{:02X}", state.back.writeMask ) )
+                .Add( "reference", Str::Format( "0x{:02X}", state.back.reference ) );
         }
 
         // VkPipelineColorBlendStateCreateInfo
