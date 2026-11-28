@@ -176,8 +176,8 @@ namespace Profiler
         bool GetShowActiveFrame() const;
         const FrameDataList& GetActiveFramesList() const;
         std::shared_ptr<DeviceProfilerFrameData> GetFrameData( uint32_t frameIndex ) const;
-        String GetFrameName( const char* pContextName, uint32_t frameIndex, bool indent = false ) const;
-        String GetFrameName( const std::shared_ptr<DeviceProfilerFrameData>& pFrameData, const char* pContextName, uint32_t frameIndex, bool indent = false ) const;
+        std::string GetFrameName( const char* pContextName, uint32_t frameIndex, bool indent = false ) const;
+        std::string GetFrameName( const std::shared_ptr<DeviceProfilerFrameData>& pFrameData, const char* pContextName, uint32_t frameIndex, bool indent = false ) const;
 
         bool m_SetLastMainWindowPos;
         Float2* m_pLastMainWindowPos;

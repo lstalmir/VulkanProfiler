@@ -41,7 +41,7 @@ namespace Profiler
 
     \***********************************************************************************/
     template<typename T, typename U>
-    static String MapValueToString( const T& mapping, U key )
+    static String MapValueToString( const T& mapping, U key, const fmt::format_string<uint64_t>& unknownValueFormat = "Unknown ({})" )
     {
         std::string_view name = mapping[key];
         if( !name.empty() )
@@ -49,7 +49,7 @@ namespace Profiler
             return String( name );
         }
 
-        return Str::Format( "Unknown ({})", static_cast<uint64_t>( key ) );
+        return Str::Format( unknownValueFormat, static_cast<uint64_t>( key ) );
     }
 
     /***********************************************************************************\
@@ -95,7 +95,7 @@ namespace Profiler
                     stream << separator;
                 }
 
-                stream << Str::Format( "Unknown ({})", static_cast<uint64_t>( bit ) );
+                stream << "Unknown flag (" << bit << ")";
                 streamEmpty = false;
             }
         }
@@ -689,7 +689,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetCommandName( const DeviceProfilerDrawcall& drawcall ) const
     {
-        return MapValueToString( g_scProfilerDrawcallTypeNames, drawcall.m_Type );
+        return MapValueToString( g_scProfilerDrawcallTypeNames, drawcall.m_Type, "Unknown command ({})" );
     }
 
     /***********************************************************************************\
@@ -720,14 +720,14 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetBool( VkBool32 value ) const
     {
-        switch (value)
+        switch( value )
         {
-        case VK_FALSE:
-            return "False";
         case VK_TRUE:
             return "True";
+        case VK_FALSE:
+            return "False";
         default:
-            return Str::Format( "True ({})", static_cast<uint32_t>( value ) );
+            return Str::Format( value );
         }
     }
 
@@ -907,7 +907,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetShaderStageName( VkShaderStageFlagBits stage ) const
     {
-        return MapValueToString( g_scVulkanShaderStageNames, stage );
+        return MapValueToString( g_scVulkanShaderStageNames, stage, "Unknown shader stage ({})" );
     }
 
     /***********************************************************************************\
@@ -918,7 +918,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetShortShaderStageName( VkShaderStageFlagBits stage ) const
     {
-        return MapValueToString( g_scVulkanShortShaderStageNames, stage );
+        return MapValueToString( g_scVulkanShortShaderStageNames, stage, "{}" );
     }
 
     /***********************************************************************************\
@@ -1164,7 +1164,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetImageTilingName( VkImageTiling tiling ) const
     {
-        return MapValueToString( g_scVulkanImageTilingNames, tiling );
+        return MapValueToString( g_scVulkanImageTilingNames, tiling, "Unknown tiling ({})" );
     }
 
     /***********************************************************************************\
@@ -1186,7 +1186,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetCopyAccelerationStructureModeName( VkCopyAccelerationStructureModeKHR mode ) const
     {
-        return MapValueToString( g_scVulkanCopyAccelerationStructureModeNames, mode );
+        return MapValueToString( g_scVulkanCopyAccelerationStructureModeNames, mode, "Unknown mode ({})" );
     }
 
     /***********************************************************************************\
@@ -1197,7 +1197,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetAccelerationStructureTypeName( VkAccelerationStructureTypeKHR type ) const
     {
-        return MapValueToString( g_scVulkanAccelerationStructureTypeNames, type );
+        return MapValueToString( g_scVulkanAccelerationStructureTypeNames, type, "Unknown type ({})" );
     }
 
     /***********************************************************************************\
@@ -1230,7 +1230,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetBuildAccelerationStructureModeName( VkBuildAccelerationStructureModeKHR mode ) const
     {
-        return MapValueToString( g_scVulkanBuildAccelerationStructureModeNames, mode );
+        return MapValueToString( g_scVulkanBuildAccelerationStructureModeNames, mode, "Unknown mode ({})" );
     }
 
     /***********************************************************************************\
@@ -1241,7 +1241,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetCopyMicromapModeName( VkCopyMicromapModeEXT mode ) const
     {
-        return MapValueToString( g_scVulkanCopyMicromapModeNames, mode );
+        return MapValueToString( g_scVulkanCopyMicromapModeNames, mode, "Unknown mode ({})" );
     }
 
     /***********************************************************************************\
@@ -1252,7 +1252,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetMicromapTypeName( VkMicromapTypeEXT type ) const
     {
-        return MapValueToString( g_scVulkanMicromapTypeNames, type );
+        return MapValueToString( g_scVulkanMicromapTypeNames, type, "Unknown type ({})" );
     }
 
     /***********************************************************************************\
@@ -1274,7 +1274,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetBuildMicromapModeName( VkBuildMicromapModeEXT mode ) const
     {
-        return MapValueToString( g_scVulkanBuildMicromapModeNames, mode );
+        return MapValueToString( g_scVulkanBuildMicromapModeNames, mode, "Unknown mode ({})" );
     }
 
     /***********************************************************************************\
@@ -1296,7 +1296,7 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetGeometryTypeName( VkGeometryTypeKHR type ) const
     {
-        return MapValueToString( g_scVulkanGeometryTypeNames, type );
+        return MapValueToString( g_scVulkanGeometryTypeNames, type, "Unknown type ({})" );
     }
 
     /***********************************************************************************\

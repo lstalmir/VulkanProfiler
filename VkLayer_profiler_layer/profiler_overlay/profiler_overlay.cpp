@@ -9047,7 +9047,7 @@ namespace Profiler
         identification within ImGui.
 
     \***********************************************************************************/
-    String ProfilerOverlayOutput::GetFrameName( const char* pContextName, uint32_t frameIndex, bool indent ) const
+    std::string ProfilerOverlayOutput::GetFrameName( const char* pContextName, uint32_t frameIndex, bool indent ) const
     {
         std::shared_ptr<DeviceProfilerFrameData> pFrameData = GetFrameData( frameIndex );
 
@@ -9056,7 +9056,7 @@ namespace Profiler
             return GetFrameName( pFrameData, pContextName, frameIndex, indent );
         }
 
-        return String();
+        return std::string();
     };
 
     /***********************************************************************************\
@@ -9069,7 +9069,7 @@ namespace Profiler
         identification within ImGui.
 
     \***********************************************************************************/
-    String ProfilerOverlayOutput::GetFrameName( const std::shared_ptr<DeviceProfilerFrameData>& pFrameData, const char* pContextName, uint32_t frameIndex, bool indent ) const
+    std::string ProfilerOverlayOutput::GetFrameName( const std::shared_ptr<DeviceProfilerFrameData>& pFrameData, const char* pContextName, uint32_t frameIndex, bool indent ) const
     {
         return fmt::format( "{}{} #{}###{}{}",
             indent ? "   " : "",
