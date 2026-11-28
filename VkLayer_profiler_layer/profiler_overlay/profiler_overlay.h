@@ -24,6 +24,7 @@
 #include "profiler/profiler_counters.h"
 #include "profiler/profiler_helpers.h"
 #include "profiler/profiler_stat_comparators.h"
+#include "profiler_helpers/profiler_string.h"
 #include "profiler_helpers/profiler_memory_comparator.h"
 #include "profiler_helpers/profiler_time_helpers.h"
 #include "profiler_overlay_backend.h"
@@ -175,8 +176,8 @@ namespace Profiler
         bool GetShowActiveFrame() const;
         const FrameDataList& GetActiveFramesList() const;
         std::shared_ptr<DeviceProfilerFrameData> GetFrameData( uint32_t frameIndex ) const;
-        std::string GetFrameName( const char* pContextName, uint32_t frameIndex, bool indent = false ) const;
-        std::string GetFrameName( const std::shared_ptr<DeviceProfilerFrameData>& pFrameData, const char* pContextName, uint32_t frameIndex, bool indent = false ) const;
+        String GetFrameName( const char* pContextName, uint32_t frameIndex, bool indent = false ) const;
+        String GetFrameName( const std::shared_ptr<DeviceProfilerFrameData>& pFrameData, const char* pContextName, uint32_t frameIndex, bool indent = false ) const;
 
         bool m_SetLastMainWindowPos;
         Float2* m_pLastMainWindowPos;

@@ -19,8 +19,9 @@
 // SOFTWARE.
 
 #pragma once
+#include "profiler_string.h"
+
 #include <vulkan/vulkan.h>
-#include <string>
 
 #include "profiler_ext/VkProfilerCustomFlagsEXT.h"
 
@@ -44,78 +45,78 @@ namespace Profiler
 
         DeviceProfilerStringSerializer( DeviceProfilerFrontend& );
 
-        std::string GetName( const struct DeviceProfilerDrawcall& ) const;
-        std::string GetName( const struct DeviceProfilerPipelineData&, bool showEntryPoints ) const;
-        std::string GetName( const struct DeviceProfilerSubpassData& ) const;
-        std::string GetName( const struct DeviceProfilerRenderPassData& ) const;
-        std::string GetName( const struct DeviceProfilerRenderPassBeginData&, bool dynamic ) const;
-        std::string GetName( const struct DeviceProfilerRenderPassEndData&, bool dynamic ) const;
-        std::string GetName( const struct DeviceProfilerCommandBufferData& ) const;
+        String GetName( const struct DeviceProfilerDrawcall& ) const;
+        String GetName( const struct DeviceProfilerPipelineData&, bool showEntryPoints ) const;
+        String GetName( const struct DeviceProfilerSubpassData& ) const;
+        String GetName( const struct DeviceProfilerRenderPassData& ) const;
+        String GetName( const struct DeviceProfilerRenderPassBeginData&, bool dynamic ) const;
+        String GetName( const struct DeviceProfilerRenderPassEndData&, bool dynamic ) const;
+        String GetName( const struct DeviceProfilerCommandBufferData& ) const;
 
-        std::string GetName( const struct VkObject& object ) const;
-        std::string GetObjectID( const struct VkObject& object ) const;
-        std::string GetObjectTypeName( const VkObjectType objectType ) const;
-        std::string GetShortObjectTypeName( const VkObjectType objectType ) const;
+        String GetName( const struct VkObject& object ) const;
+        String GetObjectID( const struct VkObject& object ) const;
+        String GetObjectTypeName( const VkObjectType objectType ) const;
+        String GetShortObjectTypeName( const VkObjectType objectType ) const;
 
-        std::string GetCommandName( const struct DeviceProfilerDrawcall& ) const;
+        String GetCommandName( const struct DeviceProfilerDrawcall& ) const;
 
-        std::string GetPointer( const void* ) const;
-        std::string GetBool( VkBool32 ) const;
-        std::string GetVec4( const float* ) const;
-        std::string GetVersion( uint32_t ) const;
+        String GetPointer( const void* ) const;
+        String GetBool( VkBool32 ) const;
+        String GetVec4( const float* ) const;
+        String GetVersion( uint32_t ) const;
 
-        std::string GetColorHex( const float* ) const;
+        String GetColorHex( const float* ) const;
 
-        std::string GetByteSize( VkDeviceSize ) const;
+        String GetByteSize( VkDeviceSize ) const;
 
-        std::string GetDeviceTypeName( VkPhysicalDeviceType ) const;
+        String GetDeviceTypeName( VkPhysicalDeviceType ) const;
 
-        std::string GetQueueTypeName( VkQueueFlags ) const;
-        std::string GetQueueFlagNames( VkQueueFlags, const char* separator = DefaultFlagsSeparator ) const;
+        String GetQueueTypeName( VkQueueFlags ) const;
+        String GetQueueFlagNames( VkQueueFlags, const char* separator = DefaultFlagsSeparator ) const;
 
-        std::string GetShaderName( const struct ProfilerShader& ) const;
-        std::string GetShortShaderName( const struct ProfilerShader& ) const;
-        std::string GetShaderStageName( VkShaderStageFlagBits ) const;
-        std::string GetShortShaderStageName( VkShaderStageFlagBits ) const;
-        std::string GetShaderGroupTypeName( VkRayTracingShaderGroupTypeKHR ) const;
-        std::string GetGeneralShaderGroupTypeName( VkShaderStageFlagBits ) const;
+        String GetShaderName( const struct ProfilerShader& ) const;
+        String GetShortShaderName( const struct ProfilerShader& ) const;
+        String GetShaderStageName( VkShaderStageFlagBits ) const;
+        String GetShortShaderStageName( VkShaderStageFlagBits ) const;
+        String GetShaderGroupTypeName( VkRayTracingShaderGroupTypeKHR ) const;
+        String GetGeneralShaderGroupTypeName( VkShaderStageFlagBits ) const;
 
-        std::string GetFormatName( VkFormat ) const;
-        std::string GetIndexTypeName( VkIndexType ) const;
-        std::string GetVertexInputRateName( VkVertexInputRate ) const;
-        std::string GetPrimitiveTopologyName( VkPrimitiveTopology ) const;
-        std::string GetPolygonModeName( VkPolygonMode ) const;
-        std::string GetCullModeName( VkCullModeFlags ) const;
-        std::string GetFrontFaceName( VkFrontFace ) const;
-        std::string GetBlendFactorName( VkBlendFactor ) const;
-        std::string GetBlendOpName( VkBlendOp ) const;
-        std::string GetCompareOpName( VkCompareOp ) const;
-        std::string GetLogicOpName( VkLogicOp ) const;
-        std::string GetColorComponentFlagNames( VkColorComponentFlags ) const;
-        std::string GetDynamicStateName( VkDynamicState ) const;
+        String GetFormatName( VkFormat ) const;
+        String GetIndexTypeName( VkIndexType ) const;
+        String GetVertexInputRateName( VkVertexInputRate ) const;
+        String GetPrimitiveTopologyName( VkPrimitiveTopology ) const;
+        String GetPolygonModeName( VkPolygonMode ) const;
+        String GetCullModeName( VkCullModeFlags ) const;
+        String GetFrontFaceName( VkFrontFace ) const;
+        String GetBlendFactorName( VkBlendFactor ) const;
+        String GetBlendOpName( VkBlendOp ) const;
+        String GetCompareOpName( VkCompareOp ) const;
+        String GetLogicOpName( VkLogicOp ) const;
+        String GetColorComponentFlagNames( VkColorComponentFlags ) const;
+        String GetDynamicStateName( VkDynamicState ) const;
 
-        std::string GetMemoryPropertyFlagNames( VkMemoryPropertyFlags, const char* separator = DefaultFlagsSeparator ) const;
-        std::string GetBufferUsageFlagNames( VkBufferUsageFlags, const char* separator = DefaultFlagsSeparator ) const;
-        std::string GetImageUsageFlagNames( VkImageUsageFlags, const char* separator = DefaultFlagsSeparator ) const;
+        String GetMemoryPropertyFlagNames( VkMemoryPropertyFlags, const char* separator = DefaultFlagsSeparator ) const;
+        String GetBufferUsageFlagNames( VkBufferUsageFlags, const char* separator = DefaultFlagsSeparator ) const;
+        String GetImageUsageFlagNames( VkImageUsageFlags, const char* separator = DefaultFlagsSeparator ) const;
 
-        std::string GetImageTypeName( VkImageType, VkImageCreateFlags = 0, uint32_t = 1 ) const;
-        std::string GetImageTilingName( VkImageTiling ) const;
-        std::string GetImageAspectFlagNames( VkImageAspectFlags, const char* separator = DefaultFlagsSeparator ) const;
+        String GetImageTypeName( VkImageType, VkImageCreateFlags = 0, uint32_t = 1 ) const;
+        String GetImageTilingName( VkImageTiling ) const;
+        String GetImageAspectFlagNames( VkImageAspectFlags, const char* separator = DefaultFlagsSeparator ) const;
 
-        std::string GetCopyAccelerationStructureModeName( VkCopyAccelerationStructureModeKHR mode ) const;
-        std::string GetAccelerationStructureTypeName( VkAccelerationStructureTypeKHR type ) const;
-        std::string GetAccelerationStructureTypeFlagNames( VkProfilerAccelerationStructureTypeFlagsEXT flags, const char* separator = DefaultFlagsSeparator ) const;
-        std::string GetBuildAccelerationStructureFlagNames( VkBuildAccelerationStructureFlagsKHR flags, const char* separator = DefaultFlagsSeparator ) const;
-        std::string GetBuildAccelerationStructureModeName( VkBuildAccelerationStructureModeKHR mode ) const;
+        String GetCopyAccelerationStructureModeName( VkCopyAccelerationStructureModeKHR mode ) const;
+        String GetAccelerationStructureTypeName( VkAccelerationStructureTypeKHR type ) const;
+        String GetAccelerationStructureTypeFlagNames( VkProfilerAccelerationStructureTypeFlagsEXT flags, const char* separator = DefaultFlagsSeparator ) const;
+        String GetBuildAccelerationStructureFlagNames( VkBuildAccelerationStructureFlagsKHR flags, const char* separator = DefaultFlagsSeparator ) const;
+        String GetBuildAccelerationStructureModeName( VkBuildAccelerationStructureModeKHR mode ) const;
 
-        std::string GetCopyMicromapModeName( VkCopyMicromapModeEXT mode ) const;
-        std::string GetMicromapTypeName( VkMicromapTypeEXT type ) const;
-        std::string GetMicromapTypeFlagNames( VkFlags flags, const char* separator = DefaultFlagsSeparator ) const;
-        std::string GetBuildMicromapModeName( VkBuildMicromapModeEXT mode ) const;
-        std::string GetBuildMicromapFlagNames( VkBuildMicromapFlagsEXT flags, const char* separator = DefaultFlagsSeparator ) const;
+        String GetCopyMicromapModeName( VkCopyMicromapModeEXT mode ) const;
+        String GetMicromapTypeName( VkMicromapTypeEXT type ) const;
+        String GetMicromapTypeFlagNames( VkFlags flags, const char* separator = DefaultFlagsSeparator ) const;
+        String GetBuildMicromapModeName( VkBuildMicromapModeEXT mode ) const;
+        String GetBuildMicromapFlagNames( VkBuildMicromapFlagsEXT flags, const char* separator = DefaultFlagsSeparator ) const;
 
-        std::string GetGeometryTypeName( VkGeometryTypeKHR ) const;
-        std::string GetGeometryFlagNames( VkGeometryFlagsKHR, const char* separator = DefaultFlagsSeparator ) const;
+        String GetGeometryTypeName( VkGeometryTypeKHR ) const;
+        String GetGeometryFlagNames( VkGeometryFlagsKHR, const char* separator = DefaultFlagsSeparator ) const;
 
     private:
         DeviceProfilerFrontend& m_Frontend;

@@ -1463,7 +1463,7 @@ namespace Profiler
             // Enumerate submits in frame
             for( const auto& submitBatch : m_pData->m_Submits )
             {
-                const std::string queueName = m_pStringSerializer->GetName( submitBatch.m_Handle );
+                String queueName = m_pStringSerializer->GetName( submitBatch.m_Handle );
 
                 if( ScrollToSelectedFrameBrowserNode( index ) )
                 {
@@ -1558,7 +1558,7 @@ namespace Profiler
             bool incrementIteratorAtEnd = true;
 
             std::shared_ptr<DeviceProfilerFrameData> pFrame = *frameIt;
-            std::string frameName = fmt::format(
+            String frameName = fmt::format(
                 "{} #{} ({:.2f} {})###Selectable_frame_{}",
                 m_pFrameStr,
                 pFrame->m_CPU.m_FrameIndex,
@@ -1578,7 +1578,7 @@ namespace Profiler
             ImGui::SameLine( ImGui::GetContentRegionAvail().x - buttonSize.x );
             ImGui::PushStyleColor( ImGuiCol_Button, { 0.0f, 0.0f, 0.0f, 0.0f } );
 
-            std::string snapshotButtonId = fmt::format( "##SnapshotButton_{}", frameIndex );
+            String snapshotButtonId = fmt::format( "##SnapshotButton_{}", frameIndex );
 
             auto snapshotIt = std::find( m_pSnapshots.begin(), m_pSnapshots.end(), pFrame );
             if( snapshotIt == m_pSnapshots.end() )
@@ -1685,7 +1685,7 @@ namespace Profiler
                 char queueGraphId[32];
                 snprintf( queueGraphId, sizeof( queueGraphId ), "##QueueGraph%p", queue.Handle );
 
-                const std::string queueName = m_pStringSerializer->GetName( VkQueueHandle( queue.Handle ) );
+                String queueName = m_pStringSerializer->GetName( VkQueueHandle( queue.Handle ) );
                 ImGui::Text( "%s %s", m_pStringSerializer->GetQueueTypeName( queue.Flags ).c_str(), queueName.c_str() );
 
                 const float queueUtilization = GetQueueUtilization( queueGraphColumns );
@@ -2328,8 +2328,8 @@ namespace Profiler
             // Enumerate command buffers.
             for( VkCommandBufferHandle commandBuffer : uniqueCommandBuffers )
             {
-                std::string commandBufferName = m_pStringSerializer->GetName( commandBuffer );
-                std::string commandBufferNameWithHandle = fmt::format(
+                String commandBufferName = m_pStringSerializer->GetName( commandBuffer );
+                String commandBufferNameWithHandle = fmt::format(
                     "{}##{}",
                     commandBufferName,
                     commandBuffer.GetHandleAsUint64() );
@@ -2337,7 +2337,7 @@ namespace Profiler
                 if( ImGuiX::TSelectable( commandBufferNameWithHandle.c_str(), m_PerformanceQueryCommandBufferFilter, commandBuffer ) )
                 {
                     // Selection changed.
-                    m_PerformanceQueryCommandBufferFilterName = std::move( commandBufferName );
+                    m_PerformanceQueryCommandBufferFilterName = std::move( commandBufferName.str() );
                 }
             }
 
@@ -2348,7 +2348,7 @@ namespace Profiler
         bool activeMetricsSetBookmarked =
             Contains( m_pPerformanceQueryMetricsSets, m_pActivePerformanceQueryMetricsSet );
 
-        std::string activeMetricsSetName;
+        String activeMetricsSetName;
 
         if( m_pActivePerformanceQueryMetricsSet )
         {
@@ -2362,7 +2362,7 @@ namespace Profiler
 
             if( !activeMetricsSetBookmarked )
             {
-                activeMetricsSetName += " (Unsaved)";
+                activeMetricsSetName.append( " (Unsaved)" );
             }
         }
 
@@ -2407,7 +2407,7 @@ namespace Profiler
                 }
 
                 // Create a name that includes the metrics set index to differentiate between sets with the same name.
-                std::string metricsSetNameWithId = fmt::format(
+                String metricsSetNameWithId = fmt::format(
                     "{}##{}",
                     pMetricsSet->m_Properties.name,
                     pMetricsSet->m_MetricsSetIndex );
@@ -3280,8 +3280,6 @@ namespace Profiler
             else if( !m_PerformanceQueryMetricsFilterRegexMode && !m_PerformanceQueryMetricsFilter.empty() )
             {
                 // Filter by substring search.
-                const std::string_view filter( m_PerformanceQueryMetricsFilter );
-
                 for( size_t metricIndex = 0; metricIndex < metricsCount; ++metricIndex )
                 {
                     m_ActivePerformanceQueryMetricsFilterResults[metricIndex] =
@@ -3584,7 +3582,7 @@ namespace Profiler
                 // List all available snapshots for comparison.
                 for( const auto& pFrame : frameDataList )
                 {
-                    std::string frameName = GetFrameName( pFrame, pComboBoxItemContext, frameIndex, true );
+                    String frameName = GetFrameName( pFrame, pComboBoxItemContext, frameIndex, true );
 
                     if( ImGuiX::Selectable( frameName.c_str(), currentFrameIndex == frameIndex ) )
                     {
@@ -3607,7 +3605,7 @@ namespace Profiler
             bool changed = false;
 
             std::shared_ptr<DeviceProfilerFrameData> pCurrentData = GetFrameData( frameIndex );
-            std::string currentDataName = "None";
+            String currentDataName = "None";
 
             if( frameIndex == CurrentFrameIndex )
             {
@@ -4009,7 +4007,7 @@ namespace Profiler
             [&]( const char* pLabel,
                 VkFlags& resourceUsageFilter,
                 VkFlags knownUsageFlags,
-                std::string ( DeviceProfilerStringSerializer::*pfnGetUsageFlagNames )( VkFlags, const char* ) const )
+                String ( DeviceProfilerStringSerializer::*pfnGetUsageFlagNames )( VkFlags, const char* ) const )
         {
             if( ImGui::BeginCombo( pLabel, nullptr, ImGuiComboFlags_NoPreview ) )
             {
@@ -4025,7 +4023,7 @@ namespace Profiler
 
                     if( knownUsageFlags & usageFlag )
                     {
-                        const std::string label = ( ( m_pStringSerializer.get() )->*pfnGetUsageFlagNames )( usageFlag, "" );
+                        String label = ( ( m_pStringSerializer.get() )->*pfnGetUsageFlagNames )( usageFlag, "" );
 
                         bool checked = ( resourceUsageFilter & usageFlag ) != 0;
                         if( ImGui::Checkbox( label.c_str(), &checked ) )
@@ -4108,9 +4106,9 @@ namespace Profiler
                         return false;
                     }
 
-                    std::string objectName = m_pStringSerializer->GetName( object );
+                    String objectName = m_pStringSerializer->GetName( object );
                     if( !m_ResourceBrowserNameFilter.empty() &&
-                        ( objectName.find( m_ResourceBrowserNameFilter ) == std::string::npos ) )
+                        ( objectName.find( m_ResourceBrowserNameFilter ) == String::npos ) )
                     {
                         return false;
                     }
@@ -4856,7 +4854,7 @@ namespace Profiler
             m_ResourceInspectorImageMapSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
         }
 
-        std::string aspectName = m_pStringSerializer->GetImageAspectFlagNames( m_ResourceInspectorImageMapSubresource.aspectMask );
+        String aspectName = m_pStringSerializer->GetImageAspectFlagNames( m_ResourceInspectorImageMapSubresource.aspectMask );
         if( ImGui::BeginCombo( "##Aspect", aspectName.c_str() ) )
         {
             const VkImageAspectFlags allAspectFlags =
@@ -6199,7 +6197,7 @@ namespace Profiler
                             const ProfilerShader* pShader = m_InspectorPipeline.m_ShaderTuple.GetShaderAtIndex( shader );
                             if( pShader )
                             {
-                                std::string shaderName;
+                                String shaderName;
 
                                 // Prefer shader module file name if available.
                                 if( pShader->m_pShaderModule && pShader->m_pShaderModule->m_pFileName )
@@ -6257,7 +6255,7 @@ namespace Profiler
 
                     if( ImGui::TableNextColumn() )
                     {
-                        std::string groupTypeName;
+                        String groupTypeName;
 
                         if( group.type == VK_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL_KHR )
                         {
@@ -7168,7 +7166,7 @@ namespace Profiler
     {
         const PerformanceGraphColumn& data = reinterpret_cast<const PerformanceGraphColumn&>(data_);
 
-        std::string regionName = "";
+        String regionName = "";
         float regionDuration = 0;
 
         switch( data.groupMode )
@@ -7811,7 +7809,7 @@ namespace Profiler
 
             for( const DeviceProfilerPipelineData& pipeline : data.m_TopPipelines )
             {
-                const std::string pipelineName = m_pStringSerializer->GetName( pipeline, true /*showEntryPoints*/ );
+                String pipelineName = m_pStringSerializer->GetName( pipeline, true /*showEntryPoints*/ );
 
                 VkProfilerPerformanceCounterProperties2EXT& pipelineNameInfo = pipelineNames.emplace_back();
                 ProfilerStringFunctions::CopyString( pipelineNameInfo.shortName, pipelineName.c_str(), pipelineName.length() );
@@ -8153,7 +8151,7 @@ namespace Profiler
         }
 
         const char* indexStr = GetFrameBrowserNodeIndexStr( index );
-        std::string commandBufferName = m_pStringSerializer->GetName( cmdBuffer.m_Handle );
+        String commandBufferName = m_pStringSerializer->GetName( cmdBuffer.m_Handle );
         bool commandBufferTreeExpanded = ImGui::TreeNode( indexStr, "%s",
             commandBufferName.c_str() );
 
@@ -8165,7 +8163,7 @@ namespace Profiler
             if( ImGui::MenuItem( Lang::ShowPerformanceMetrics, nullptr, nullptr, commandBufferHasPerformanceCounters ) )
             {
                 m_PerformanceQueryCommandBufferFilter = cmdBuffer.m_Handle;
-                m_PerformanceQueryCommandBufferFilterName = std::move( commandBufferName );
+                m_PerformanceQueryCommandBufferFilterName = std::move( commandBufferName ).str();
                 m_PerformanceCountersWindowState.SetFocus();
             }
             ImGui::EndPopup();
@@ -9049,7 +9047,7 @@ namespace Profiler
         identification within ImGui.
 
     \***********************************************************************************/
-    std::string ProfilerOverlayOutput::GetFrameName( const char* pContextName, uint32_t frameIndex, bool indent ) const
+    String ProfilerOverlayOutput::GetFrameName( const char* pContextName, uint32_t frameIndex, bool indent ) const
     {
         std::shared_ptr<DeviceProfilerFrameData> pFrameData = GetFrameData( frameIndex );
 
@@ -9058,7 +9056,7 @@ namespace Profiler
             return GetFrameName( pFrameData, pContextName, frameIndex, indent );
         }
 
-        return std::string();
+        return String();
     };
 
     /***********************************************************************************\
@@ -9071,7 +9069,7 @@ namespace Profiler
         identification within ImGui.
 
     \***********************************************************************************/
-    std::string ProfilerOverlayOutput::GetFrameName( const std::shared_ptr<DeviceProfilerFrameData>& pFrameData, const char* pContextName, uint32_t frameIndex, bool indent ) const
+    String ProfilerOverlayOutput::GetFrameName( const std::shared_ptr<DeviceProfilerFrameData>& pFrameData, const char* pContextName, uint32_t frameIndex, bool indent ) const
     {
         return fmt::format( "{}{} #{}###{}{}",
             indent ? "   " : "",

@@ -577,7 +577,7 @@ namespace Profiler
             return;
         }
 
-        const std::string eventName = m_pStringSerializer->GetName( data );
+        const String eventName = m_pStringSerializer->GetName( data );
 
         // Begin
         AppendEvent( TraceEvent(
@@ -654,7 +654,7 @@ namespace Profiler
         }
 
         const bool isValidRenderPass = (data.m_Type != DeviceProfilerRenderPassType::eNone);
-        const std::string eventName = m_pStringSerializer->GetName(data);
+        const String eventName = m_pStringSerializer->GetName(data);
 
         if( isValidRenderPass )
         {
@@ -669,7 +669,7 @@ namespace Profiler
             if( (data.HasBeginCommand()) &&
                 CheckDurationTimestamps( data.m_Begin ) )
             {
-                const std::string beginEventName = m_pStringSerializer->GetName( data.m_Begin, data.m_Dynamic );
+                const String beginEventName = m_pStringSerializer->GetName( data.m_Begin, data.m_Dynamic );
 
                 // vkCmdBeginRenderPass
                 AppendEvent( TraceEvent(
@@ -699,7 +699,7 @@ namespace Profiler
             if( (data.HasEndCommand()) &&
                 CheckDurationTimestamps( data.m_End ) )
             {
-                const std::string endEventName = m_pStringSerializer->GetName( data.m_End, data.m_Dynamic );
+                const String endEventName = m_pStringSerializer->GetName( data.m_End, data.m_Dynamic );
 
                 // vkCmdEndRenderPass
                 AppendEvent( TraceEvent(
@@ -744,7 +744,7 @@ namespace Profiler
             return;
         }
 
-        const std::string eventName = m_pStringSerializer->GetName( data );
+        const String eventName = m_pStringSerializer->GetName( data );
 
         if( !isOnlySubpassInRenderPass )
         {
@@ -798,7 +798,7 @@ namespace Profiler
             return;
         }
 
-        const std::string eventName = m_pStringSerializer->GetName( data, true /*showEntryPoints*/ );
+        const String eventName = m_pStringSerializer->GetName( data, true /*showEntryPoints*/ );
 
         const bool isValidPipeline =
             (data.m_Handle ||
@@ -855,7 +855,7 @@ namespace Profiler
 
         if( data.GetPipelineType() != DeviceProfilerPipelineType::eDebug )
         {
-            const std::string eventName = m_pStringSerializer->GetCommandName( data );
+            const String eventName = m_pStringSerializer->GetCommandName( data );
 
             // Cannot use complete events due to loss of precision
             AppendEvent( TraceEvent(
