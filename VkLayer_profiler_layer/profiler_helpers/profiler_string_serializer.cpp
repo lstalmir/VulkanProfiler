@@ -506,7 +506,7 @@ namespace Profiler
             return GetName( renderPass.m_Handle );
         }
 
-        std::string renderPassName = "Unknown Pass";
+        String renderPassName = "Unknown Pass";
 
         auto name = g_scProfilerRenderPassTypeNames[renderPass.m_Type];
         if( !name.empty() )
@@ -516,7 +516,9 @@ namespace Profiler
 
         if( renderPass.m_Dynamic )
         {
-            renderPassName = "Dynamic " + renderPassName;
+            String dynamicRenderPassName = "Dynamic ";
+            dynamicRenderPassName.append( renderPassName );
+            renderPassName = std::move( dynamicRenderPassName );
         }
 
         return renderPassName;
@@ -705,11 +707,7 @@ namespace Profiler
             return "null";
         }
 
-        char pointer[19] = "0x0000000000000000";
-        char* pPointerStr = pointer + 2;
-        ProfilerStringFunctions::Hex( pPointerStr, static_cast<uint64_t>( reinterpret_cast<uintptr_t>( ptr ) ) );
-
-        return pointer;
+        return Str::Format( "{:#016X}", static_cast<uint64_t>( reinterpret_cast<uintptr_t>( ptr ) ) );
     }
 
     /***********************************************************************************\
@@ -771,17 +769,12 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetColorHex( const float* pColor ) const
     {
-        const uint8_t R = static_cast<uint8_t>( pColor[0] * 255.f );
-        const uint8_t G = static_cast<uint8_t>( pColor[1] * 255.f );
-        const uint8_t B = static_cast<uint8_t>( pColor[2] * 255.f );
+        const uint32_t value =
+            ( static_cast<uint32_t>( static_cast<uint8_t>( pColor[0] * 255.f ) ) << 16 ) |
+            ( static_cast<uint32_t>( static_cast<uint8_t>( pColor[1] * 255.f ) ) << 8 ) |
+            ( static_cast<uint32_t>( static_cast<uint8_t>( pColor[2] * 255.f ) ) );
 
-        char color[8] = "#XXXXXX";
-        char* pColorStr = color + 1;
-        pColorStr = ProfilerStringFunctions::Hex( pColorStr, R );
-        pColorStr = ProfilerStringFunctions::Hex( pColorStr, G );
-        pColorStr = ProfilerStringFunctions::Hex( pColorStr, B );
-
-        return color;
+        return Str::Format( "#{:06X}", value );
     }
 
     /***********************************************************************************\
@@ -1072,16 +1065,11 @@ namespace Profiler
     \***********************************************************************************/
     String DeviceProfilerStringSerializer::GetColorComponentFlagNames( VkColorComponentFlags flags ) const
     {
-        char mask[5] = "____";
-        if( flags & VK_COLOR_COMPONENT_R_BIT )
-            mask[0] = 'R';
-        if( flags & VK_COLOR_COMPONENT_G_BIT )
-            mask[1] = 'G';
-        if( flags & VK_COLOR_COMPONENT_B_BIT )
-            mask[2] = 'B';
-        if( flags & VK_COLOR_COMPONENT_A_BIT )
-            mask[3] = 'A';
-        return mask;
+        return Str::Format( "{}{}{}{}",
+            ( flags & VK_COLOR_COMPONENT_R_BIT ) ? 'R' : '_',
+            ( flags & VK_COLOR_COMPONENT_G_BIT ) ? 'G' : '_',
+            ( flags & VK_COLOR_COMPONENT_B_BIT ) ? 'B' : '_',
+            ( flags & VK_COLOR_COMPONENT_A_BIT ) ? 'A' : '_' );
     }
 
     /***********************************************************************************\
@@ -1140,17 +1128,17 @@ namespace Profiler
         if( imageTypeName.empty() )
             return Str::Format( "Unknown ({})", static_cast<uint32_t>( type ) );
 
-        std::string typeName( imageTypeName );
+        String typeName( imageTypeName );
 
         if( flags & VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT )
         {
-            typeName += " Cube";
+            typeName.append( " Cube" );
             arrayLayers /= 6;
         }
 
         if( arrayLayers > 1 )
         {
-            typeName += " Array";
+            typeName.append( " Array" );
         }
 
         return typeName;
