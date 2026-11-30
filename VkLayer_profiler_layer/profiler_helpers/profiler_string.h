@@ -42,12 +42,14 @@ namespace Profiler
     \***********************************************************************************/
     class String
     {
-        using DataVariant = std::variant<std::string, std::string_view, const char*>;
+        using DataVariant = std::variant<std::nullptr_t, std::string, std::string_view, const char*, const fmt::memory_buffer*>;
         enum
         {
+            eNull,
             eString,
             eStringView,
-            eConstChar
+            eConstChar,
+            eMemoryBuffer
         };
 
         template<int Index, typename Type>
@@ -56,9 +58,11 @@ namespace Profiler
                 decltype( std::get<Index>( std::declval<DataVariant>() ) ),
                 decltype( std::get<Type>( std::declval<DataVariant>() ) )>;
 
+        static_assert( DataVariantIndexMatchesType<eNull, std::nullptr_t> );
         static_assert( DataVariantIndexMatchesType<eString, std::string> );
         static_assert( DataVariantIndexMatchesType<eStringView, std::string_view> );
         static_assert( DataVariantIndexMatchesType<eConstChar, const char*> );
+        static_assert( DataVariantIndexMatchesType<eMemoryBuffer, const fmt::memory_buffer*> );
 
     public:
         typedef std::string_view::iterator iterator;
@@ -66,8 +70,8 @@ namespace Profiler
 
         inline static constexpr auto npos = std::string_view::npos;
 
-        constexpr String()
-            : m_Data{}
+        constexpr String( std::nullptr_t = nullptr )
+            : m_Data( nullptr )
         {
         }
 
@@ -91,18 +95,31 @@ namespace Profiler
         {
         }
 
+        String( const fmt::memory_buffer* str )
+            : m_Data( str )
+        {
+        }
+
         constexpr std::string_view view() const&
         {
             switch( m_Data.index() )
             {
             case eString:
                 return std::get<eString>( m_Data );
+
             case eStringView:
                 return std::get<eStringView>( m_Data );
+
             case eConstChar:
                 if( const char* pStr = std::get<eConstChar>( m_Data ) )
                     return std::string_view( pStr );
                 return std::string_view();
+
+            case eMemoryBuffer:
+                if( const fmt::memory_buffer* pBuffer = std::get<eMemoryBuffer>( m_Data ) )
+                    return std::string_view( pBuffer->data(), pBuffer->size() );
+                return std::string_view();
+
             default:
                 return std::string_view();
             }
@@ -119,6 +136,7 @@ namespace Profiler
             {
             case eString:
                 return std::move( std::get<eString>( m_Data ) );
+
             default:
                 return std::string( view() );
             }
@@ -130,12 +148,20 @@ namespace Profiler
             {
             case eString:
                 return std::get<eString>( m_Data ).c_str();
+
             case eStringView:
                 // String view does not guarantee null-termination.
                 m_Data = std::string( std::get<eStringView>( m_Data ) );
                 return std::get<std::string>( m_Data ).c_str();
+
             case eConstChar:
                 return std::get<eConstChar>( m_Data );
+
+            case eMemoryBuffer:
+                if( const fmt::memory_buffer* pBuffer = std::get<eMemoryBuffer>( m_Data ) )
+                    return pBuffer->data();
+                return nullptr;
+
             default:
                 return nullptr;
             }
@@ -184,6 +210,7 @@ namespace Profiler
             {
             case eString:
                 return String( std::get<eString>( m_Data ).substr( pos, count ) );
+
             default:
                 return String( view().substr( pos, count ) );
             }
@@ -229,40 +256,40 @@ namespace Profiler
     {
         namespace Impl_
         {
-            inline std::string& NextFormatBuffer()
+            inline fmt::memory_buffer& NextFormatBuffer()
             {
                 constexpr size_t bufferCount = 4;
-                thread_local std::string buffers[bufferCount];
+                thread_local fmt::memory_buffer buffers[bufferCount];
                 thread_local size_t bufferIndex = 0;
 
-                std::string& buffer = buffers[bufferIndex];
-                buffer.reserve( 1024u );
+                fmt::memory_buffer& buffer = buffers[bufferIndex];
+                buffer.reserve( 256u );
 
                 bufferIndex = ( bufferIndex + 1 ) % bufferCount;
                 return buffer;
             }
         }
 
-        template<typename... Args>
-        inline std::string& FormatTo( std::string& buffer, const fmt::format_string<Args...>& fmt, Args&&... args )
+        template<typename Buffer, typename... Args>
+        inline void FormatTo( Buffer& buffer, const fmt::format_string<Args...>& fmt, Args&&... args )
         {
             // A version of format that allows formatting into a user-provided buffer.
             buffer.clear();
             fmt::format_to( std::back_inserter( buffer ), fmt, std::forward<Args>( args )... );
-            return buffer;
+            buffer.push_back( '\0' );
         }
 
         template<typename... Args>
-        inline const std::string& Format( const fmt::format_string<Args...>& fmt, Args&&... args )
+        inline String Format( const fmt::format_string<Args...>& fmt, Args&&... args )
         {
             // Acquire a thread-local buffer to format into.
-            std::string& buffer = Impl_::NextFormatBuffer();
+            fmt::memory_buffer& buffer = Impl_::NextFormatBuffer();
             FormatTo( buffer, fmt, std::forward<Args>( args )... );
-            return buffer;
+            return String( &buffer );
         }
 
         template<typename Arg>
-        inline std::string Format( Arg&& arg )
+        inline String Format( Arg&& arg )
         {
             return fmt::to_string( std::forward<Arg>( arg ) );
         }

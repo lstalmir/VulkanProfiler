@@ -43,8 +43,8 @@ namespace Profiler
     template<typename T, typename U>
     static String MapValueToString( const T& mapping, U key, const fmt::format_string<uint64_t>& unknownValueFormat = "Unknown ({})" )
     {
-        std::string_view name = mapping[key];
-        if( !name.empty() )
+        auto name = mapping[key];
+        if( name )
         {
             return String( name );
         }
@@ -509,7 +509,7 @@ namespace Profiler
         String renderPassName = "Unknown Pass";
 
         auto name = g_scProfilerRenderPassTypeNames[renderPass.m_Type];
-        if( !name.empty() )
+        if( name )
         {
             renderPassName = name;
         }
@@ -1125,8 +1125,10 @@ namespace Profiler
     String DeviceProfilerStringSerializer::GetImageTypeName( VkImageType type, VkImageCreateFlags flags, uint32_t arrayLayers ) const
     {
         auto imageTypeName = g_scVulkanImageTypeNames[type];
-        if( imageTypeName.empty() )
+        if( !imageTypeName )
+        {
             return Str::Format( "Unknown ({})", static_cast<uint32_t>( type ) );
+        }
 
         String typeName( imageTypeName );
 
