@@ -721,13 +721,13 @@ VKAPI_ATTR VkResult VKAPI_CALL vkEnumerateProfilerPerformanceCounterPropertiesEX
     const uint32_t maxPropertyCount = std::min( *pProfilerMetricCount, propertyCount );
     for( uint32_t i = 0; i < maxPropertyCount; ++i )
     {
-        ProfilerStringFunctions::CopyString(
+        Str::Copy(
             pProfilerMetricProperties[i].shortName,
             std::size( pProfilerMetricProperties[i].shortName ),
             properties[i].shortName,
             std::size( properties[i].shortName ) );
 
-        ProfilerStringFunctions::CopyString(
+        Str::Copy(
             pProfilerMetricProperties[i].description,
             std::size( pProfilerMetricProperties[i].description ),
             properties[i].description,
@@ -779,7 +779,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkEnumerateProfilerPerformanceMetricsSetsEXT(
     const uint32_t maxMetricsSetCount = std::min( *pMetricsSetCount, metricsSetCount );
     for( uint32_t i = 0; i < maxMetricsSetCount; ++i )
     {
-        ProfilerStringFunctions::CopyString(
+        Str::Copy(
             pMetricSets[i].name,
             std::size( pMetricSets[i].name ),
             properties[i].name,

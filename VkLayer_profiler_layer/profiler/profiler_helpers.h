@@ -33,6 +33,8 @@
 #include <vector>
 #include <optional>
 
+#include "profiler_helpers/profiler_string_helpers.h"
+
 #include "VkLayer_profiler_layer.generated.h"
 
 // Exit current function without fixing the state
@@ -57,10 +59,6 @@
         }                                   \
     }
 
-// Helper macro for converting non-string literals to C string literals
-#define PROFILER_MAKE_STRING_IMPL( LIT ) #LIT
-#define PROFILER_MAKE_STRING( LIT ) PROFILER_MAKE_STRING_IMPL( LIT )
-
 // Force inlining of some functions for performance reasons
 #if defined( _MSC_VER )
 #define PROFILER_FORCE_INLINE __forceinline
@@ -69,10 +67,6 @@
 #else
 #define PROFILER_FORCE_INLINE inline
 #endif
-
-// Shorthands for string comparison functions
-#define PROFILER_STREQ( STR1, STR2 ) ( Profiler::ProfilerStringFunctions::Equals<Profiler::ProfilerStringFunctions::CaseSensitivity::CaseSensitive>( ( STR1 ), ( STR2 ) ) )
-#define PROFILER_STREQI( STR1, STR2 ) ( Profiler::ProfilerStringFunctions::Equals<Profiler::ProfilerStringFunctions::CaseSensitivity::CaseInsensitive>( ( STR1 ), ( STR2 ) ) )
 
 namespace Profiler
 {
@@ -503,296 +497,6 @@ namespace Profiler
     /***********************************************************************************\
 
     Class:
-        ProfilerStringFunctions
-
-    Description:
-        Common operations on strings of characters.
-
-    \***********************************************************************************/
-    struct ProfilerStringFunctions
-    {
-        template<size_t dstSize, typename... ArgsT>
-        static void Format( char( &dst )[ dstSize ], const char* fmt, ArgsT... args )
-        {
-#if defined( _MSC_VER )
-            sprintf_s( dst, fmt, args... );
-#else
-            sprintf( dst, fmt, args... );
-#endif
-        }
-        
-        template<typename... ArgsT>
-        static void Format( char* dst, size_t dstSize, const char* fmt, ArgsT... args )
-        {
-#if defined( _MSC_VER )
-            sprintf_s( dst, dstSize, fmt, args... );
-#else
-            (void) dstSize;
-            sprintf( dst, fmt, args... );
-#endif
-        }
-
-        template<typename CharT>
-        static void CopyString( CharT* pDst, size_t dstSize, const CharT* pSrc, size_t srcSize )
-        {
-            if( dstSize > 0 )
-            {
-                // Avoid buffer overruns.
-                const size_t maxCopySize = std::min( dstSize, srcSize );
-
-                size_t copySize = 0;
-                while( (*pSrc) && (copySize < maxCopySize) )
-                {
-                    *(pDst++) = *(pSrc++);
-                    copySize++;
-                }
-
-                // Write null terminator at the end of the copied string.
-                if( (maxCopySize == dstSize) && (copySize == maxCopySize) )
-                {
-                    // If the source string did not fit in the destination buffer,
-                    // the null terminator must be inserted in the place of the last copied character,
-                    // because currently pDst points at the end of the available memory.
-                    pDst[-1] = 0;
-                }
-                else
-                {
-                    // If there is still place in the destination buffer,
-                    // insert the null terminator after the last copied character.
-                    *pDst = 0;
-                }
-            }
-        }
-
-        template<typename CharT, size_t dstSize, size_t srcSize>
-        static void CopyString( CharT( &dst )[ dstSize ], const CharT( &src )[ srcSize ] )
-        {
-            static_assert( dstSize >= srcSize,
-                "The destination buffer is insufficient to receive a full copy of the string. "
-                "The resulting string would be truncated." );
-
-            CopyString( dst, dstSize, src, srcSize );
-        }
-
-        template<typename CharT, size_t dstSize>
-        static void CopyString( CharT( &dst )[ dstSize ], const CharT* pSrc, size_t srcSize )
-        {
-            CopyString( dst, dstSize, pSrc, srcSize );
-        }
-
-        template<typename CharT, size_t srcSize>
-        static void CopyString( CharT* pDst, size_t dstSize, const CharT( &src )[ srcSize ] )
-        {
-            CopyString( pDst, dstSize, src, srcSize );
-        }
-
-        template<typename CharT>
-        static CharT* DuplicateString( const CharT* pString, size_t maxCount )
-        {
-            if( maxCount == 0 )
-            {
-                // Nothing to duplicate.
-                return nullptr;
-            }
-
-            // Allocate space for the duplicated string.
-            CharT* pDuplicated = static_cast<CharT*>( malloc( (maxCount + 1) * sizeof( CharT ) ) );
-            if( pDuplicated == nullptr )
-            {
-                // Failed to duplicate the string.
-                return nullptr;
-            }
-
-            // Copy the source string to the new string.
-            CopyString( pDuplicated, maxCount + 1, pString, maxCount );
-
-            return pDuplicated;
-        }
-
-        template<typename CharT, size_t srcSize>
-        static CharT* DuplicateString( const CharT( &string )[ srcSize ] )
-        {
-            return DuplicateString( string, GetLength( string ) );
-        }
-
-        template<typename CharT>
-        static CharT* DuplicateString( const CharT* const& pString )
-        {
-            return DuplicateString( pString, GetLength( pString ) );
-        }
-
-        template<typename CharT>
-        static constexpr size_t GetLength( const CharT* const& pString )
-        {
-            size_t length = 0;
-            if( pString != nullptr )
-            {
-                while( pString[ length ] )
-                    length++;
-            }
-            return length;
-        }
-
-        template<typename CharT>
-        static CharT* Append( CharT* pBuffer, const CharT* pString )
-        {
-            while( *pString )
-                *pBuffer++ = *pString++;
-            *pBuffer = 0;
-            return pBuffer;
-        }
-
-        template<typename CharT>
-        static CharT* Append( CharT* pBuffer, CharT ch )
-        {
-            *pBuffer++ = ch;
-            *pBuffer = 0;
-            return pBuffer;
-        }
-
-        template<typename CharT, typename T>
-        static std::enable_if_t<std::is_integral_v<T>, CharT*> Hex( CharT* pBuffer, T value )
-        {
-            static constexpr size_t bitcount = sizeof( T ) * 8;
-            static constexpr size_t wordcount = bitcount / 4;
-
-            for( size_t i = 0; i < wordcount; ++i )
-            {
-                // Begin with most significant bit:
-                // out[0] = hex[ (V >> 60) & 0xF ]
-                // out[1] = hex[ (V >> 56) & 0xF ]
-                *pBuffer++ = m_scHexDigits[( value >> (bitcount - ((i + 1) << 2)) ) & 0xF];
-            }
-
-            *pBuffer = 0;
-            return pBuffer;
-        }
-
-        template<typename CharT, typename T>
-        static CharT* Hex( CharT* pBuffer, const T* pData, size_t dataCount = 1 )
-        {
-            const size_t dataSize = dataCount * sizeof( T );
-
-            for( int i = 0; i < dataSize; ++i )
-            {
-                const int byte = reinterpret_cast<const char*>( pData )[i] & 0xFF;
-                *pBuffer++ = m_scHexDigits[byte >> 4];
-                *pBuffer++ = m_scHexDigits[byte & 0xF];
-            }
-
-            *pBuffer = 0;
-            return pBuffer;
-        }
-
-        static constexpr char m_scHexDigits[] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
-        static_assert( sizeof( m_scHexDigits ) == 16 );
-
-        enum class CaseSensitivity
-        {
-            CaseSensitive,
-            CaseInsensitive
-        };
-
-        template<CaseSensitivity caseSensitivity, typename CharT>
-        static bool CharEquals( CharT ch1, CharT ch2 )
-        {
-            static_assert(
-                caseSensitivity == CaseSensitivity::CaseSensitive || caseSensitivity == CaseSensitivity::CaseInsensitive,
-                "Invalid CaseSensitivity value" );
-
-            if constexpr( caseSensitivity == CaseSensitivity::CaseSensitive )
-            {
-                return ch1 == ch2;
-            }
-            else if constexpr( caseSensitivity == CaseSensitivity::CaseInsensitive )
-            {
-                return std::tolower( static_cast<int>( ch1 ) ) == std::tolower( static_cast<int>( ch2 ) );
-            }
-            else
-            {
-                return false;
-            }
-        }
-
-        template<CaseSensitivity caseSensitivity, typename CharT>
-        static bool Equals( const CharT* pStr1, const CharT* pStr2 )
-        {
-            while( *pStr1 && *pStr2 )
-            {
-                if( !CharEquals<caseSensitivity>( *pStr1, *pStr2 ) )
-                {
-                    return false;
-                }
-
-                pStr1++;
-                pStr2++;
-            }
-
-            return ( *pStr1 == 0 ) && ( *pStr2 == 0 );
-        }
-
-        template<CaseSensitivity caseSensitivity, typename CharT>
-        static size_t Find( const CharT* pStr, const CharT* pSubstr )
-        {
-            if( *pSubstr == 0 )
-            {
-                // Empty substring matches at the start
-                return 0;
-            }
-
-            const CharT* pStrCur = pStr;
-            while( *pStrCur )
-            {
-                if( CharEquals<caseSensitivity>( *pStrCur, *pSubstr ) )
-                {
-                    // Potential match
-                    const CharT* pStrMatch = pStrCur;
-                    const CharT* pSubstrMatch = pSubstr;
-                    while( *pStrMatch &&
-                           *pSubstrMatch &&
-                           CharEquals<caseSensitivity>( *pStrMatch, *pSubstrMatch ) )
-                    {
-                        pStrMatch++;
-                        pSubstrMatch++;
-                    }
-
-                    if( *pSubstrMatch == 0 )
-                    {
-                        // Full match
-                        return static_cast<size_t>( pStrCur - pStr );
-                    }
-                }
-
-                pStrCur++;
-            }
-
-            return SIZE_MAX;
-        }
-
-        template<typename CharT>
-        static size_t Find( const CharT* pStr, const CharT* pSubstr, CaseSensitivity caseSensitivity )
-        {
-            switch( caseSensitivity )
-            {
-            case CaseSensitivity::CaseSensitive:
-            {
-                return ProfilerStringFunctions::template Find<CaseSensitivity::CaseSensitive>( pStr, pSubstr );
-            }
-            case CaseSensitivity::CaseInsensitive:
-            {
-                return ProfilerStringFunctions::template Find<CaseSensitivity::CaseInsensitive>( pStr, pSubstr );
-            }
-            default:
-            {
-                return SIZE_MAX;
-            }
-            }
-        }
-    };
-    
-    /***********************************************************************************\
-
-    Class:
         ProfilerPlatformFunctions
 
     Description:
@@ -848,21 +552,14 @@ namespace Profiler
         static void* GetLibraryInstanceHandle();
 
         template<typename... Args>
-        inline static void WriteDebug( const char* fmt, Args... args )
+        inline static void WriteDebug( const char* fmt, Args&&... args )
         {
-            static constexpr size_t messageBufferLength = 4096;
-
-            // Include layer prefix to filter debug output
-            // Skip ' ' at the end and include string terminator instead
-            static constexpr size_t messagePrefixLength = sizeof( VK_LAYER_profiler_name ":" );
-
-            char debugMessageBuffer[ messageBufferLength ] = VK_LAYER_profiler_name ": ";
-            ProfilerStringFunctions::Format(
-                debugMessageBuffer + messagePrefixLength,
-                messageBufferLength - messagePrefixLength, fmt, args... );
+            // Include layer prefix to filter debug output.
+            auto& buffer = Str::GetNextFormatBuffer();
+            buffer.append( VK_LAYER_profiler_name ": " );
 
             // Invoke OS-specific implementation
-            WriteDebugUnformatted( debugMessageBuffer );
+            WriteDebugUnformatted( Str::FormatTo( buffer, fmt, std::forward<Args>( args )... ) );
         }
 
         static void WriteDebugUnformatted( const char* str );

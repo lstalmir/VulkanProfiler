@@ -1059,7 +1059,7 @@ namespace Profiler
         }
 
         char* pShaderRepresentationName = reinterpret_cast<char*>( pShaderRepresentation + 1 );
-        ProfilerStringFunctions::CopyString( pShaderRepresentationName, nameSize, pName, nameSize );
+        Str::Copy( pShaderRepresentationName, nameSize, pName, nameSize );
         pShaderRepresentation->m_pName = pShaderRepresentationName;
 
         if( pData && dataSize > 0 )

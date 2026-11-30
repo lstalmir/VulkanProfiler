@@ -207,8 +207,8 @@ namespace Profiler
 
         if( pLayerProperties )
         {
-            ProfilerStringFunctions::CopyString( pLayerProperties->layerName, VK_LAYER_profiler_name );
-            ProfilerStringFunctions::CopyString( pLayerProperties->description, VK_LAYER_profiler_desc );
+            Str::Copy( pLayerProperties->layerName, VK_LAYER_profiler_name );
+            Str::Copy( pLayerProperties->description, VK_LAYER_profiler_desc );
 
             pLayerProperties->implementationVersion = VK_LAYER_profiler_impl_ver;
             pLayerProperties->specVersion = VK_API_VERSION_1_0;
