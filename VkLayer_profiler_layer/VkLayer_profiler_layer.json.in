@@ -388,6 +388,23 @@
                     "env": "VKPROF_synchronize_queues",
                     "type": "BOOL",
                     "default": false
+                },
+                {
+                    "key": "begin_timestamps_after_command",
+                    "label": "Write begin timestamps after command",
+                    "description": "Write the begin timestamps of pipelines after letting driver handle the command.",
+                    "env": "VKPROF_begin_timestamps_after_command",
+                    "type": "BOOL",
+                    "default": false,
+                    "dependence": {
+                        "mode": "ALL",
+                        "settings": [
+                            {
+                                "key": "sampling_mode",
+                                "value": "pipeline"
+                            }
+                        ]
+                    }
                 }
             ]
         }

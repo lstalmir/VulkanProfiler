@@ -839,7 +839,9 @@ namespace Profiler
                 }
 
                 // Update pipeline begin timestamp index.
-                if( m_pCurrentPipelineData->m_BeginTimestamp.m_Index == UINT64_MAX )
+                if( ( m_pCurrentPipelineData->m_BeginTimestamp.m_Index == UINT64_MAX ) &&
+                    !( m_Profiler.m_Config.m_BeginTimestampsAfterCommand &&
+                        ( m_Profiler.m_Config.m_SamplingMode == VK_PROFILER_MODE_PER_PIPELINE_EXT ) ) )
                 {
                     m_pCurrentPipelineData->m_BeginTimestamp.m_Index = timestampIndex;
                 }
@@ -883,6 +885,14 @@ namespace Profiler
 
         if( m_ProfilingEnabled )
         {
+            if( m_Profiler.m_Config.m_BeginTimestampsAfterCommand &&
+                ( m_Profiler.m_Config.m_SamplingMode == VK_PROFILER_MODE_PER_PIPELINE_EXT ) &&
+                ( m_pCurrentPipelineData->m_BeginTimestamp.m_Index == UINT64_MAX ) )
+            {
+                m_pCurrentPipelineData->m_BeginTimestamp.m_Index =
+                    m_pQueryPool->WriteTimestamp( m_CommandBuffer, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT );
+            }
+
             // End timestamp query
             if( m_Profiler.m_Config.m_SamplingMode == VK_PROFILER_MODE_PER_DRAWCALL_EXT )
             {
