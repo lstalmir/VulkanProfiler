@@ -27,6 +27,7 @@ set (headers
     "profiler_json_common.h"
     "profiler_json_builder.h"
     "profiler_json_parser.h"
+    "profiler_string.h"
     "profiler_string_serializer.h"
     "profiler_memory_comparator.h"
     "profiler_metrics_set_file.h"

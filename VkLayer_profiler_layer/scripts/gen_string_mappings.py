@@ -77,14 +77,14 @@ class StringMappingsGenerator:
         map_key_type = map.attrib[ "KeyType" ]
         map_entries = map.findall( "Entry" )
 
-        out.write( f"  inline constexpr std::string_view operator[]( {map_key_type} key ) const {{\n" )
+        out.write( f"  inline constexpr const char* operator[]( {map_key_type} key ) const {{\n" )
         out.write( "    switch( key ) {\n" )
         for entry in map_entries:
             entry_name = entry.attrib[ "Key" ]
             entry_value = entry.attrib[ "Value" ]
             out.write( f"      case {entry_name}: return \"{entry_value}\";\n" )
         out.write( "    }\n" )
-        out.write( "    return \"\";\n" )
+        out.write( "    return nullptr;\n" )
         out.write( "  }\n" )
 
     def write_map_backward_getter( self, out: io.TextIOBase, map: etree.Element ):

@@ -41,15 +41,15 @@ namespace Profiler
 
     \***********************************************************************************/
     template<typename T, typename U>
-    static std::string MapValueToString( const T& mapping, U key, const fmt::format_string<uint64_t>& unknownValueFormat = "Unknown ({})" )
+    static String MapValueToString( const T& mapping, U key, const fmt::format_string<uint64_t>& unknownValueFormat = "Unknown ({})" )
     {
-        std::string_view name = mapping[key];
-        if( !name.empty() )
+        auto name = mapping[key];
+        if( name )
         {
-            return std::string( name );
+            return String( name );
         }
 
-        return fmt::format( unknownValueFormat, static_cast<uint64_t>( key ) );
+        return Str::Format( unknownValueFormat, static_cast<uint64_t>( key ) );
     }
 
     /***********************************************************************************\
@@ -63,7 +63,7 @@ namespace Profiler
 
     \***********************************************************************************/
     template<typename T>
-    static std::string MapFlagsToString( const T& mapping, uint64_t flags, const std::string_view& separator )
+    static String MapFlagsToString( const T& mapping, uint64_t flags, const std::string_view& separator )
     {
         std::stringstream stream;
         bool streamEmpty = true;
@@ -126,13 +126,13 @@ namespace Profiler
         Returns name of the drawcall.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetName( const DeviceProfilerDrawcall& drawcall ) const
+    String DeviceProfilerStringSerializer::GetName( const DeviceProfilerDrawcall& drawcall ) const
     {
         switch( drawcall.m_Type )
         {
         default:
         case DeviceProfilerDrawcallType::eUnknown:
-            return fmt::format( "Unknown command ({})", static_cast<uint32_t>( drawcall.m_Type ) );
+            return Str::Format( "Unknown command ({})", static_cast<uint32_t>( drawcall.m_Type ) );
 
         case DeviceProfilerDrawcallType::eInsertDebugLabel:
         case DeviceProfilerDrawcallType::eBeginDebugLabel:
@@ -142,7 +142,7 @@ namespace Profiler
             return "";
 
         case DeviceProfilerDrawcallType::eDraw:
-            return fmt::format( "{} ({}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDraw],
                 drawcall.m_Payload.m_Draw.m_VertexCount,
                 drawcall.m_Payload.m_Draw.m_InstanceCount,
@@ -150,7 +150,7 @@ namespace Profiler
                 drawcall.m_Payload.m_Draw.m_FirstInstance );
 
         case DeviceProfilerDrawcallType::eDrawIndexed:
-            return fmt::format( "{} ({}, {}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawIndexed],
                 drawcall.m_Payload.m_DrawIndexed.m_IndexCount,
                 drawcall.m_Payload.m_DrawIndexed.m_InstanceCount,
@@ -159,7 +159,7 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawIndexed.m_FirstInstance );
 
         case DeviceProfilerDrawcallType::eDrawIndirect:
-            return fmt::format( "{} ({}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawIndirect],
                 GetName( drawcall.m_Payload.m_DrawIndirect.m_Buffer ),
                 drawcall.m_Payload.m_DrawIndirect.m_Offset,
@@ -167,7 +167,7 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawIndirect.m_Stride );
 
         case DeviceProfilerDrawcallType::eDrawIndexedIndirect:
-            return fmt::format( "{} ({}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawIndexedIndirect],
                 GetName( drawcall.m_Payload.m_DrawIndexedIndirect.m_Buffer ),
                 drawcall.m_Payload.m_DrawIndexedIndirect.m_Offset,
@@ -175,7 +175,7 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawIndexedIndirect.m_Stride );
 
         case DeviceProfilerDrawcallType::eDrawIndirectCount:
-            return fmt::format( "{} ({}, {}, {}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawIndirectCount],
                 GetName( drawcall.m_Payload.m_DrawIndirectCount.m_Buffer ),
                 drawcall.m_Payload.m_DrawIndirectCount.m_Offset,
@@ -185,7 +185,7 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawIndirectCount.m_Stride );
 
         case DeviceProfilerDrawcallType::eDrawIndexedIndirectCount:
-            return fmt::format( "{} ({}, {}, {}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawIndexedIndirectCount],
                 GetName( drawcall.m_Payload.m_DrawIndexedIndirectCount.m_Buffer ),
                 drawcall.m_Payload.m_DrawIndexedIndirectCount.m_Offset,
@@ -195,14 +195,14 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawIndexedIndirectCount.m_Stride );
 
         case DeviceProfilerDrawcallType::eDrawMeshTasks:
-            return fmt::format( "{} ({}, {}, {})",
+            return Str::Format( "{} ({}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawMeshTasks],
                 drawcall.m_Payload.m_DrawMeshTasks.m_GroupCountX,
                 drawcall.m_Payload.m_DrawMeshTasks.m_GroupCountY,
                 drawcall.m_Payload.m_DrawMeshTasks.m_GroupCountZ );
 
         case DeviceProfilerDrawcallType::eDrawMeshTasksIndirect:
-            return fmt::format( "{} ({}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawMeshTasksIndirect],
                 GetName( drawcall.m_Payload.m_DrawMeshTasksIndirect.m_Buffer ),
                 drawcall.m_Payload.m_DrawMeshTasksIndirect.m_Offset,
@@ -210,7 +210,7 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawMeshTasksIndirect.m_Stride );
 
         case DeviceProfilerDrawcallType::eDrawMeshTasksIndirectCount:
-            return fmt::format( "{} ({}, {}, {}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawMeshTasksIndirectCount],
                 GetName( drawcall.m_Payload.m_DrawMeshTasksIndirectCount.m_Buffer ),
                 drawcall.m_Payload.m_DrawMeshTasksIndirectCount.m_Offset,
@@ -220,13 +220,13 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawMeshTasksIndirectCount.m_Stride );
 
         case DeviceProfilerDrawcallType::eDrawMeshTasksNV:
-            return fmt::format( "{} ({}, {})",
+            return Str::Format( "{} ({}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawMeshTasksNV],
                 drawcall.m_Payload.m_DrawMeshTasksNV.m_TaskCount,
                 drawcall.m_Payload.m_DrawMeshTasksNV.m_FirstTask );
 
         case DeviceProfilerDrawcallType::eDrawMeshTasksIndirectNV:
-            return fmt::format( "{} ({}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawMeshTasksIndirectNV],
                 GetName( drawcall.m_Payload.m_DrawMeshTasksIndirectNV.m_Buffer ),
                 drawcall.m_Payload.m_DrawMeshTasksIndirectNV.m_Offset,
@@ -234,7 +234,7 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawMeshTasksIndirectNV.m_Stride );
 
         case DeviceProfilerDrawcallType::eDrawMeshTasksIndirectCountNV:
-            return fmt::format( "{} ({}, {}, {}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawMeshTasksIndirectCountNV],
                 GetName( drawcall.m_Payload.m_DrawMeshTasksIndirectCountNV.m_Buffer ),
                 drawcall.m_Payload.m_DrawMeshTasksIndirectCountNV.m_Offset,
@@ -244,7 +244,7 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawMeshTasksIndirectCountNV.m_Stride );
 
         case DeviceProfilerDrawcallType::eDrawMulti:
-            return fmt::format( "{} ({}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawMulti],
                 drawcall.m_Payload.m_DrawMulti.m_DrawCount,
                 drawcall.m_Payload.m_DrawMulti.m_InstanceCount,
@@ -252,7 +252,7 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawMulti.m_Stride );
 
         case DeviceProfilerDrawcallType::eDrawMultiIndexed:
-            return fmt::format( "{} ({}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDrawMultiIndexed],
                 drawcall.m_Payload.m_DrawMultiIndexed.m_DrawCount,
                 drawcall.m_Payload.m_DrawMultiIndexed.m_InstanceCount,
@@ -260,49 +260,49 @@ namespace Profiler
                 drawcall.m_Payload.m_DrawMultiIndexed.m_Stride );
 
         case DeviceProfilerDrawcallType::eDispatch:
-            return fmt::format( "{} ({}, {}, {})",
+            return Str::Format( "{} ({}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDispatch],
                 drawcall.m_Payload.m_Dispatch.m_GroupCountX,
                 drawcall.m_Payload.m_Dispatch.m_GroupCountY,
                 drawcall.m_Payload.m_Dispatch.m_GroupCountZ );
 
         case DeviceProfilerDrawcallType::eDispatchIndirect:
-            return fmt::format( "{} ({}, {})",
+            return Str::Format( "{} ({}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eDispatchIndirect],
                 GetName( drawcall.m_Payload.m_DispatchIndirect.m_Buffer ),
                 drawcall.m_Payload.m_DispatchIndirect.m_Offset );
 
         case DeviceProfilerDrawcallType::eCopyBuffer:
-            return fmt::format( "{} ({}, {})",
+            return Str::Format( "{} ({}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eCopyBuffer],
                 GetName( drawcall.m_Payload.m_CopyBuffer.m_SrcBuffer ),
                 GetName( drawcall.m_Payload.m_CopyBuffer.m_DstBuffer ) );
 
         case DeviceProfilerDrawcallType::eCopyBufferToImage:
-            return fmt::format( "{} ({}, {})",
+            return Str::Format( "{} ({}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eCopyBufferToImage],
                 GetName( drawcall.m_Payload.m_CopyBufferToImage.m_SrcBuffer ),
                 GetName( drawcall.m_Payload.m_CopyBufferToImage.m_DstImage ) );
 
         case DeviceProfilerDrawcallType::eCopyImage:
-            return fmt::format( "{} ({}, {})",
+            return Str::Format( "{} ({}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eCopyImage],
                 GetName( drawcall.m_Payload.m_CopyImage.m_SrcImage ),
                 GetName( drawcall.m_Payload.m_CopyImage.m_DstImage ) );
 
         case DeviceProfilerDrawcallType::eCopyImageToBuffer:
-            return fmt::format( "{} ({}, {})",
+            return Str::Format( "{} ({}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eCopyImageToBuffer],
                 GetName( drawcall.m_Payload.m_CopyImageToBuffer.m_SrcImage ),
                 GetName( drawcall.m_Payload.m_CopyImageToBuffer.m_DstBuffer ) );
 
         case DeviceProfilerDrawcallType::eClearAttachments:
-            return fmt::format( "{} ({})",
+            return Str::Format( "{} ({})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eClearAttachments],
                 drawcall.m_Payload.m_ClearAttachments.m_Count );
 
         case DeviceProfilerDrawcallType::eClearColorImage:
-            return fmt::format( "{} ({}, C=[{}, {}, {}, {}])",
+            return Str::Format( "{} ({}, C=[{}, {}, {}, {}])",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eClearColorImage],
                 GetName( drawcall.m_Payload.m_ClearColorImage.m_Image ),
                 drawcall.m_Payload.m_ClearColorImage.m_Value.float32[0],
@@ -311,26 +311,26 @@ namespace Profiler
                 drawcall.m_Payload.m_ClearColorImage.m_Value.float32[3] );
 
         case DeviceProfilerDrawcallType::eClearDepthStencilImage:
-            return fmt::format( "{} ({}, D={}, S={})",
+            return Str::Format( "{} ({}, D={}, S={})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eClearDepthStencilImage],
                 GetName( drawcall.m_Payload.m_ClearDepthStencilImage.m_Image ),
                 drawcall.m_Payload.m_ClearDepthStencilImage.m_Value.depth,
                 drawcall.m_Payload.m_ClearDepthStencilImage.m_Value.stencil );
 
         case DeviceProfilerDrawcallType::eResolveImage:
-            return fmt::format( "{} ({}, {})",
+            return Str::Format( "{} ({}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eResolveImage],
                 GetName( drawcall.m_Payload.m_ResolveImage.m_SrcImage ),
                 GetName( drawcall.m_Payload.m_ResolveImage.m_DstImage ) );
 
         case DeviceProfilerDrawcallType::eBlitImage:
-            return fmt::format( "{} ({}, {})",
+            return Str::Format( "{} ({}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eBlitImage],
                 GetName( drawcall.m_Payload.m_BlitImage.m_SrcImage ),
                 GetName( drawcall.m_Payload.m_BlitImage.m_DstImage ) );
 
         case DeviceProfilerDrawcallType::eFillBuffer:
-            return fmt::format( "{} ({}, {}, {}, {})",
+            return Str::Format( "{} ({}, {}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eFillBuffer],
                 GetName( drawcall.m_Payload.m_FillBuffer.m_Buffer ),
                 drawcall.m_Payload.m_FillBuffer.m_Offset,
@@ -338,81 +338,81 @@ namespace Profiler
                 drawcall.m_Payload.m_FillBuffer.m_Data );
 
         case DeviceProfilerDrawcallType::eUpdateBuffer:
-            return fmt::format( "{} ({}, {}, {})",
+            return Str::Format( "{} ({}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eUpdateBuffer],
                 GetName( drawcall.m_Payload.m_UpdateBuffer.m_Buffer ),
                 drawcall.m_Payload.m_UpdateBuffer.m_Offset,
                 drawcall.m_Payload.m_UpdateBuffer.m_Size );
 
         case DeviceProfilerDrawcallType::eTraceRaysKHR:
-            return fmt::format( "{} ({}, {}, {})",
+            return Str::Format( "{} ({}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eTraceRaysKHR],
                 drawcall.m_Payload.m_TraceRays.m_Width,
                 drawcall.m_Payload.m_TraceRays.m_Height,
                 drawcall.m_Payload.m_TraceRays.m_Depth );
 
         case DeviceProfilerDrawcallType::eTraceRaysIndirectKHR:
-            return fmt::format( "{} (0x{:16x})",
+            return Str::Format( "{} (0x{:16x})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eTraceRaysIndirectKHR],
                 drawcall.m_Payload.m_TraceRaysIndirect.m_IndirectAddress );
 
         case DeviceProfilerDrawcallType::eTraceRaysIndirect2KHR:
-            return fmt::format( "{} (0x{:16x})",
+            return Str::Format( "{} (0x{:16x})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eTraceRaysIndirect2KHR],
                 drawcall.m_Payload.m_TraceRaysIndirect2.m_IndirectAddress );
 
         case DeviceProfilerDrawcallType::eBuildAccelerationStructuresKHR:
-            return fmt::format( "{} ({})",
+            return Str::Format( "{} ({})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eBuildAccelerationStructuresKHR],
                 drawcall.m_Payload.m_BuildAccelerationStructures.m_InfoCount );
 
         case DeviceProfilerDrawcallType::eBuildAccelerationStructuresIndirectKHR:
-            return fmt::format( "{} ({})",
+            return Str::Format( "{} ({})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eBuildAccelerationStructuresIndirectKHR],
                 drawcall.m_Payload.m_BuildAccelerationStructures.m_InfoCount );
 
         case DeviceProfilerDrawcallType::eCopyAccelerationStructureKHR:
-            return fmt::format( "{} ({}, {}, {})",
+            return Str::Format( "{} ({}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eCopyAccelerationStructureKHR],
                 GetName( drawcall.m_Payload.m_CopyAccelerationStructure.m_Src ),
                 GetName( drawcall.m_Payload.m_CopyAccelerationStructure.m_Dst ),
                 GetCopyAccelerationStructureModeName( drawcall.m_Payload.m_CopyAccelerationStructure.m_Mode ) );
 
         case DeviceProfilerDrawcallType::eCopyAccelerationStructureToMemoryKHR:
-            return fmt::format( "{} ({}, {}, {})",
+            return Str::Format( "{} ({}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eCopyAccelerationStructureToMemoryKHR],
                 GetName( drawcall.m_Payload.m_CopyAccelerationStructureToMemory.m_Src ),
                 drawcall.m_Payload.m_CopyAccelerationStructureToMemory.m_Dst.hostAddress,
                 GetCopyAccelerationStructureModeName( drawcall.m_Payload.m_CopyAccelerationStructure.m_Mode ) );
 
         case DeviceProfilerDrawcallType::eCopyMemoryToAccelerationStructureKHR:
-            return fmt::format( "{} ({}, {}, {})",
+            return Str::Format( "{} ({}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eCopyMemoryToAccelerationStructureKHR],
                 drawcall.m_Payload.m_CopyMemoryToAccelerationStructure.m_Src.hostAddress,
                 GetName( drawcall.m_Payload.m_CopyMemoryToAccelerationStructure.m_Dst ),
                 GetCopyAccelerationStructureModeName( drawcall.m_Payload.m_CopyAccelerationStructure.m_Mode ) );
 
         case DeviceProfilerDrawcallType::eBuildMicromapsEXT:
-            return fmt::format( "{} ({})",
+            return Str::Format( "{} ({})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eBuildMicromapsEXT],
                 drawcall.m_Payload.m_BuildMicromaps.m_InfoCount );
 
         case DeviceProfilerDrawcallType::eCopyMicromapEXT:
-            return fmt::format( "{} ({}, {}, {})",
+            return Str::Format( "{} ({}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eCopyMicromapEXT],
                 GetName( drawcall.m_Payload.m_CopyMicromap.m_Src ),
                 GetName( drawcall.m_Payload.m_CopyMicromap.m_Dst ),
                 GetCopyMicromapModeName( drawcall.m_Payload.m_CopyMicromap.m_Mode ) );
 
         case DeviceProfilerDrawcallType::eCopyMemoryToMicromapEXT:
-            return fmt::format( "{} ({}, {}, {})",
+            return Str::Format( "{} ({}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eCopyMemoryToMicromapEXT],
                 drawcall.m_Payload.m_CopyMemoryToMicromap.m_Src.hostAddress,
                 GetName( drawcall.m_Payload.m_CopyMemoryToMicromap.m_Dst ),
                 GetCopyMicromapModeName( drawcall.m_Payload.m_CopyMemoryToMicromap.m_Mode ) );
 
         case DeviceProfilerDrawcallType::eCopyMicromapToMemoryEXT:
-            return fmt::format( "{} ({}, {}, {})",
+            return Str::Format( "{} ({}, {}, {})",
                 g_scProfilerDrawcallTypeNames[DeviceProfilerDrawcallType::eCopyMicromapToMemoryEXT],
                 GetName( drawcall.m_Payload.m_CopyMicromapToMemory.m_Src ),
                 drawcall.m_Payload.m_CopyMicromapToMemory.m_Dst.hostAddress,
@@ -429,7 +429,7 @@ namespace Profiler
         Returns name of the pipeline.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetName( const DeviceProfilerPipelineData& pipeline, bool showEntryPoints ) const
+    String DeviceProfilerStringSerializer::GetName( const DeviceProfilerPipelineData& pipeline, bool showEntryPoints ) const
     {
         // Use assigned name if available.
         if( pipeline.m_Handle != VK_NULL_HANDLE )
@@ -473,7 +473,7 @@ namespace Profiler
         }
 
         // Unknown pipeline bind point.
-        return fmt::format( "VkPipeline {:#018x}", pipeline.m_Handle.GetHandleAsUint64() );
+        return Str::Format( "VkPipeline {:#018x}", pipeline.m_Handle.GetHandleAsUint64() );
     }
 
     /***********************************************************************************\
@@ -485,9 +485,9 @@ namespace Profiler
         Returns name of the subpass.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetName( const DeviceProfilerSubpassData& subpass ) const
+    String DeviceProfilerStringSerializer::GetName( const DeviceProfilerSubpassData& subpass ) const
     {
-        return fmt::format( "Subpass {}", subpass.m_Index );
+        return Str::Format( "Subpass {}", subpass.m_Index );
     }
 
     /***********************************************************************************\
@@ -499,24 +499,26 @@ namespace Profiler
         Returns name of the render pass.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetName( const DeviceProfilerRenderPassData& renderPass ) const
+    String DeviceProfilerStringSerializer::GetName( const DeviceProfilerRenderPassData& renderPass ) const
     {
         if( renderPass.m_Handle != VK_NULL_HANDLE )
         {
             return GetName( renderPass.m_Handle );
         }
 
-        std::string renderPassName = "Unknown Pass";
+        String renderPassName = "Unknown Pass";
 
         auto name = g_scProfilerRenderPassTypeNames[renderPass.m_Type];
-        if( !name.empty() )
+        if( name )
         {
             renderPassName = name;
         }
 
         if( renderPass.m_Dynamic )
         {
-            renderPassName = "Dynamic " + renderPassName;
+            String dynamicRenderPassName = "Dynamic ";
+            dynamicRenderPassName.append( renderPassName );
+            renderPassName = std::move( dynamicRenderPassName );
         }
 
         return renderPassName;
@@ -531,7 +533,7 @@ namespace Profiler
         Returns name of the render pass command.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetName( const DeviceProfilerRenderPassBeginData&, bool dynamic ) const
+    String DeviceProfilerStringSerializer::GetName( const DeviceProfilerRenderPassBeginData&, bool dynamic ) const
     {
         return ( !dynamic ) ? "vkCmdBeginRenderPass" : "vkCmdBeginRendering";
     }
@@ -545,7 +547,7 @@ namespace Profiler
         Returns name of the render pass command.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetName( const DeviceProfilerRenderPassEndData&, bool dynamic ) const
+    String DeviceProfilerStringSerializer::GetName( const DeviceProfilerRenderPassEndData&, bool dynamic ) const
     {
         return ( !dynamic ) ? "vkCmdEndRenderPass" : "vkCmdEndRendering";
     }
@@ -559,7 +561,7 @@ namespace Profiler
         Returns name of the command buffer.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetName( const DeviceProfilerCommandBufferData& commandBuffer ) const
+    String DeviceProfilerStringSerializer::GetName( const DeviceProfilerCommandBufferData& commandBuffer ) const
     {
         return GetName( commandBuffer.m_Handle );
     }
@@ -573,16 +575,16 @@ namespace Profiler
         Returns name of the Vulkan API object.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetName( const VkObject& object ) const
+    String DeviceProfilerStringSerializer::GetName( const VkObject& object ) const
     {
-        std::string objectName = m_Frontend.GetObjectName( object );
+        String objectName = m_Frontend.GetObjectName( object );
 
         if( !objectName.empty() )
         {
             return objectName;
         }
 
-        return fmt::format( "{} {:#018x}",
+        return Str::Format( "{} {:#018x}",
             VkObjectRuntimeTraits::FromObjectType( object.m_Type ).ObjectTypeName,
             object.GetHandleAsUint64() );
     }
@@ -596,9 +598,9 @@ namespace Profiler
         Returns unique identifier for the Vulkan API object.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetObjectID( const VkObject& object ) const
+    String DeviceProfilerStringSerializer::GetObjectID( const VkObject& object ) const
     {
-        return fmt::format( "{}:{}:{}",
+        return Str::Format( "{}:{}:{}",
             static_cast<uint32_t>( object.m_Type ),
             object.GetHandleAsUint64(),
             object.m_CreateTime );
@@ -613,7 +615,7 @@ namespace Profiler
         Returns pretty Vulkan object type name.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetObjectTypeName( VkObjectType objectType ) const
+    String DeviceProfilerStringSerializer::GetObjectTypeName( VkObjectType objectType ) const
     {
         switch( objectType )
         {
@@ -642,7 +644,7 @@ namespace Profiler
                 return typeName;
             }
 
-            return fmt::format( "Unknown Object Type ({})", static_cast<uint32_t>( objectType ) );
+            return Str::Format( "Unknown Object Type ({})", static_cast<uint32_t>( objectType ) );
         }
 
         case VK_OBJECT_TYPE_ACCELERATION_STRUCTURE_KHR:
@@ -659,7 +661,7 @@ namespace Profiler
         Returns short Vulkan object type name.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetShortObjectTypeName( VkObjectType objectType ) const
+    String DeviceProfilerStringSerializer::GetShortObjectTypeName( VkObjectType objectType ) const
     {
         switch( objectType )
         {
@@ -687,7 +689,7 @@ namespace Profiler
         Returns name of the Vulkan API function.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetCommandName( const DeviceProfilerDrawcall& drawcall ) const
+    String DeviceProfilerStringSerializer::GetCommandName( const DeviceProfilerDrawcall& drawcall ) const
     {
         return MapValueToString( g_scProfilerDrawcallTypeNames, drawcall.m_Type, "Unknown command ({})" );
     }
@@ -698,18 +700,14 @@ namespace Profiler
         GetPointer
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetPointer( const void* ptr ) const
+    String DeviceProfilerStringSerializer::GetPointer( const void* ptr ) const
     {
         if( ptr == nullptr )
         {
             return "null";
         }
 
-        char pointer[19] = "0x0000000000000000";
-        char* pPointerStr = pointer + 2;
-        ProfilerStringFunctions::Hex( pPointerStr, static_cast<uint64_t>( reinterpret_cast<uintptr_t>( ptr ) ) );
-
-        return pointer;
+        return Str::Format( "{:#016X}", static_cast<uint64_t>( reinterpret_cast<uintptr_t>( ptr ) ) );
     }
 
     /***********************************************************************************\
@@ -718,7 +716,7 @@ namespace Profiler
         GetBool
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetBool( VkBool32 value ) const
+    String DeviceProfilerStringSerializer::GetBool( VkBool32 value ) const
     {
         switch( value )
         {
@@ -727,7 +725,7 @@ namespace Profiler
         case VK_FALSE:
             return "False";
         default:
-            return std::to_string( value );
+            return Str::Format( value );
         }
     }
 
@@ -737,9 +735,9 @@ namespace Profiler
         GetVec4
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetVec4( const float* pValue ) const
+    String DeviceProfilerStringSerializer::GetVec4( const float* pValue ) const
     {
-        return fmt::format( "{:.2f}, {:.2f}, {:.2f}, {:.2f}",
+        return Str::Format( "{:.2f}, {:.2f}, {:.2f}, {:.2f}",
             pValue[0],
             pValue[1],
             pValue[2],
@@ -752,9 +750,9 @@ namespace Profiler
         GetVersion
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetVersion( uint32_t version ) const
+    String DeviceProfilerStringSerializer::GetVersion( uint32_t version ) const
     {
-        return fmt::format( "{}.{}.{}",
+        return Str::Format( "{}.{}.{}",
             VK_VERSION_MAJOR( version ),
             VK_VERSION_MINOR( version ),
             VK_VERSION_PATCH( version ) );
@@ -769,19 +767,14 @@ namespace Profiler
         Returns hexadecimal 24-bit color representation (in #RRGGBB format).
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetColorHex( const float* pColor ) const
+    String DeviceProfilerStringSerializer::GetColorHex( const float* pColor ) const
     {
-        const uint8_t R = static_cast<uint8_t>( pColor[0] * 255.f );
-        const uint8_t G = static_cast<uint8_t>( pColor[1] * 255.f );
-        const uint8_t B = static_cast<uint8_t>( pColor[2] * 255.f );
+        const uint32_t value =
+            ( static_cast<uint32_t>( static_cast<uint8_t>( pColor[0] * 255.f ) ) << 16 ) |
+            ( static_cast<uint32_t>( static_cast<uint8_t>( pColor[1] * 255.f ) ) << 8 ) |
+            ( static_cast<uint32_t>( static_cast<uint8_t>( pColor[2] * 255.f ) ) );
 
-        char color[8] = "#XXXXXX";
-        char* pColorStr = color + 1;
-        pColorStr = ProfilerStringFunctions::Hex( pColorStr, R );
-        pColorStr = ProfilerStringFunctions::Hex( pColorStr, G );
-        pColorStr = ProfilerStringFunctions::Hex( pColorStr, B );
-
-        return color;
+        return Str::Format( "#{:06X}", value );
     }
 
     /***********************************************************************************\
@@ -794,7 +787,7 @@ namespace Profiler
         using the appropriate unit (B, kB, MB, GB).
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetByteSize( VkDeviceSize size ) const
+    String DeviceProfilerStringSerializer::GetByteSize( VkDeviceSize size ) const
     {
         typedef uint8_t Kilobyte[1024];
         typedef Kilobyte Megabyte[1024];
@@ -802,20 +795,20 @@ namespace Profiler
 
         if( size < sizeof( Kilobyte ) )
         {
-            return fmt::format( "{} B", size );
+            return Str::Format( "{} B", size );
         }
 
         if( size < sizeof( Megabyte ) )
         {
-            return fmt::format( "{:.1f} kB", size / static_cast<float>( sizeof( Kilobyte ) ) );
+            return Str::Format( "{:.1f} kB", size / static_cast<float>( sizeof( Kilobyte ) ) );
         }
 
         if( size < sizeof( Gigabyte ) )
         {
-            return fmt::format( "{:.1f} MB", size / static_cast<float>( sizeof( Megabyte ) ) );
+            return Str::Format( "{:.1f} MB", size / static_cast<float>( sizeof( Megabyte ) ) );
         }
 
-        return fmt::format( "{:.1f} GB", size / static_cast<float>( sizeof( Gigabyte ) ) );
+        return Str::Format( "{:.1f} GB", size / static_cast<float>( sizeof( Gigabyte ) ) );
     }
 
     /***********************************************************************************\
@@ -824,7 +817,7 @@ namespace Profiler
         GetDeviceTypeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetDeviceTypeName( VkPhysicalDeviceType type ) const
+    String DeviceProfilerStringSerializer::GetDeviceTypeName( VkPhysicalDeviceType type ) const
     {
         return MapValueToString( g_scVulkanDeviceTypeNames, type );
     }
@@ -838,16 +831,16 @@ namespace Profiler
         Returns the most suitable queue type name based on the given queue flags.
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetQueueTypeName( VkQueueFlags flags ) const
+    String DeviceProfilerStringSerializer::GetQueueTypeName( VkQueueFlags flags ) const
     {
         if( flags & VK_QUEUE_GRAPHICS_BIT )
-            return std::string( g_scVulkanQueueTypeNames[VK_QUEUE_GRAPHICS_BIT] );
+            return String( g_scVulkanQueueTypeNames[VK_QUEUE_GRAPHICS_BIT] );
         if( flags & VK_QUEUE_COMPUTE_BIT )
-            return std::string( g_scVulkanQueueTypeNames[VK_QUEUE_COMPUTE_BIT] );
+            return String( g_scVulkanQueueTypeNames[VK_QUEUE_COMPUTE_BIT] );
         if( ( flags & VK_QUEUE_VIDEO_DECODE_BIT_KHR ) || ( flags & VK_QUEUE_VIDEO_ENCODE_BIT_KHR ) )
-            return std::string( g_scVulkanQueueTypeNames[VK_QUEUE_VIDEO_DECODE_BIT_KHR | VK_QUEUE_VIDEO_ENCODE_BIT_KHR] );
+            return String( g_scVulkanQueueTypeNames[VK_QUEUE_VIDEO_DECODE_BIT_KHR | VK_QUEUE_VIDEO_ENCODE_BIT_KHR] );
         if( flags & VK_QUEUE_TRANSFER_BIT )
-            return std::string( g_scVulkanQueueTypeNames[VK_QUEUE_TRANSFER_BIT] );
+            return String( g_scVulkanQueueTypeNames[VK_QUEUE_TRANSFER_BIT] );
         return "";
     }
 
@@ -857,7 +850,7 @@ namespace Profiler
         GetQueueFlagNames
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetQueueFlagNames( VkQueueFlags flags, const char* separator ) const
+    String DeviceProfilerStringSerializer::GetQueueFlagNames( VkQueueFlags flags, const char* separator ) const
     {
         return MapFlagsToString( g_scVulkanQueueFlagNames, flags, separator );
     }
@@ -868,18 +861,18 @@ namespace Profiler
         GetShaderName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetShaderName( const ProfilerShader& shader ) const
+    String DeviceProfilerStringSerializer::GetShaderName( const ProfilerShader& shader ) const
     {
         if( shader.m_pShaderModule && shader.m_pShaderModule->m_pFileName )
         {
-            return fmt::format( "{} {:08X} ({} > {})",
+            return Str::Format( "{} {:08X} ({} > {})",
                 GetShaderStageName( shader.m_Stage ),
                 shader.m_Hash,
                 shader.m_pShaderModule->m_pFileName,
                 shader.m_EntryPoint );
         }
 
-        return fmt::format( "{} {:08X} ({})",
+        return Str::Format( "{} {:08X} ({})",
             GetShaderStageName( shader.m_Stage ),
             shader.m_Hash,
             shader.m_EntryPoint );
@@ -891,9 +884,9 @@ namespace Profiler
         GetShortShaderName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetShortShaderName( const ProfilerShader& shader ) const
+    String DeviceProfilerStringSerializer::GetShortShaderName( const ProfilerShader& shader ) const
     {
-        return fmt::format( "{} {:08X} {}",
+        return Str::Format( "{} {:08X} {}",
             GetShortShaderStageName( shader.m_Stage ),
             shader.m_Hash,
             shader.m_EntryPoint );
@@ -905,7 +898,7 @@ namespace Profiler
         GetShaderStageName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetShaderStageName( VkShaderStageFlagBits stage ) const
+    String DeviceProfilerStringSerializer::GetShaderStageName( VkShaderStageFlagBits stage ) const
     {
         return MapValueToString( g_scVulkanShaderStageNames, stage, "Unknown shader stage ({})" );
     }
@@ -916,7 +909,7 @@ namespace Profiler
         GetShortShaderStageName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetShortShaderStageName( VkShaderStageFlagBits stage ) const
+    String DeviceProfilerStringSerializer::GetShortShaderStageName( VkShaderStageFlagBits stage ) const
     {
         return MapValueToString( g_scVulkanShortShaderStageNames, stage, "{}" );
     }
@@ -927,7 +920,7 @@ namespace Profiler
         GetShaderGroupTypeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetShaderGroupTypeName( VkRayTracingShaderGroupTypeKHR groupType ) const
+    String DeviceProfilerStringSerializer::GetShaderGroupTypeName( VkRayTracingShaderGroupTypeKHR groupType ) const
     {
         return MapValueToString( g_scVulkanRayTracingShaderGroupTypeNames, groupType );
     }
@@ -938,9 +931,9 @@ namespace Profiler
         GetGeneralShaderGroupTypeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetGeneralShaderGroupTypeName( VkShaderStageFlagBits stage ) const
+    String DeviceProfilerStringSerializer::GetGeneralShaderGroupTypeName( VkShaderStageFlagBits stage ) const
     {
-        return std::string( g_scVulkanRayTracingGeneralShaderGroupTypeNames[stage] );
+        return String( g_scVulkanRayTracingGeneralShaderGroupTypeNames[stage] );
     }
 
     /***********************************************************************************\
@@ -949,7 +942,7 @@ namespace Profiler
         GetFormatName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetFormatName( VkFormat format ) const
+    String DeviceProfilerStringSerializer::GetFormatName( VkFormat format ) const
     {
         return MapValueToString( g_scVulkanFormatNames, format );
     }
@@ -960,7 +953,7 @@ namespace Profiler
         GetIndexTypeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetIndexTypeName( VkIndexType type ) const
+    String DeviceProfilerStringSerializer::GetIndexTypeName( VkIndexType type ) const
     {
         return MapValueToString( g_scVulkanIndexTypeNames, type );
     }
@@ -971,7 +964,7 @@ namespace Profiler
         GetVertexInputRateName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetVertexInputRateName( VkVertexInputRate rate ) const
+    String DeviceProfilerStringSerializer::GetVertexInputRateName( VkVertexInputRate rate ) const
     {
         return MapValueToString( g_scVulkanVertexInputRateNames, rate );
     }
@@ -982,7 +975,7 @@ namespace Profiler
         GetPrimitiveTopologyName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetPrimitiveTopologyName( VkPrimitiveTopology topology ) const
+    String DeviceProfilerStringSerializer::GetPrimitiveTopologyName( VkPrimitiveTopology topology ) const
     {
         return MapValueToString( g_scVulkanPrimitiveTopologyNames, topology );
     }
@@ -993,7 +986,7 @@ namespace Profiler
         GetPolygonModeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetPolygonModeName( VkPolygonMode mode ) const
+    String DeviceProfilerStringSerializer::GetPolygonModeName( VkPolygonMode mode ) const
     {
         return MapValueToString( g_scVulkanPolygonModeNames, mode );
     }
@@ -1004,7 +997,7 @@ namespace Profiler
         GetCullModeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetCullModeName( VkCullModeFlags mode ) const
+    String DeviceProfilerStringSerializer::GetCullModeName( VkCullModeFlags mode ) const
     {
         return MapValueToString( g_scVulkanCullModeNames, mode );
     }
@@ -1015,7 +1008,7 @@ namespace Profiler
         GetFrontFaceName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetFrontFaceName( VkFrontFace mode ) const
+    String DeviceProfilerStringSerializer::GetFrontFaceName( VkFrontFace mode ) const
     {
         return MapValueToString( g_scVulkanFrontFaceNames, mode );
     }
@@ -1026,7 +1019,7 @@ namespace Profiler
         GetBlendFactorName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetBlendFactorName( VkBlendFactor factor ) const
+    String DeviceProfilerStringSerializer::GetBlendFactorName( VkBlendFactor factor ) const
     {
         return MapValueToString( g_scVulkanBlendFactorNames, factor );
     }
@@ -1037,7 +1030,7 @@ namespace Profiler
         GetBlendOpName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetBlendOpName( VkBlendOp op ) const
+    String DeviceProfilerStringSerializer::GetBlendOpName( VkBlendOp op ) const
     {
         return MapValueToString( g_scVulkanBlendOpNames, op );
     }
@@ -1048,7 +1041,7 @@ namespace Profiler
         GetCompareOpName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetCompareOpName( VkCompareOp op ) const
+    String DeviceProfilerStringSerializer::GetCompareOpName( VkCompareOp op ) const
     {
         return MapValueToString( g_scVulkanCompareOpNames, op );
     }
@@ -1059,7 +1052,7 @@ namespace Profiler
         GetLogicOpName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetLogicOpName( VkLogicOp op ) const
+    String DeviceProfilerStringSerializer::GetLogicOpName( VkLogicOp op ) const
     {
         return MapValueToString( g_scVulkanLogicOpNames, op );
     }
@@ -1070,18 +1063,13 @@ namespace Profiler
         GetColorComponentFlagNames
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetColorComponentFlagNames( VkColorComponentFlags flags ) const
+    String DeviceProfilerStringSerializer::GetColorComponentFlagNames( VkColorComponentFlags flags ) const
     {
-        char mask[5] = "____";
-        if( flags & VK_COLOR_COMPONENT_R_BIT )
-            mask[0] = 'R';
-        if( flags & VK_COLOR_COMPONENT_G_BIT )
-            mask[1] = 'G';
-        if( flags & VK_COLOR_COMPONENT_B_BIT )
-            mask[2] = 'B';
-        if( flags & VK_COLOR_COMPONENT_A_BIT )
-            mask[3] = 'A';
-        return mask;
+        return Str::Format( "{}{}{}{}",
+            ( flags & VK_COLOR_COMPONENT_R_BIT ) ? 'R' : '_',
+            ( flags & VK_COLOR_COMPONENT_G_BIT ) ? 'G' : '_',
+            ( flags & VK_COLOR_COMPONENT_B_BIT ) ? 'B' : '_',
+            ( flags & VK_COLOR_COMPONENT_A_BIT ) ? 'A' : '_' );
     }
 
     /***********************************************************************************\
@@ -1090,7 +1078,7 @@ namespace Profiler
         GetDynamicStateName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetDynamicStateName( VkDynamicState state ) const
+    String DeviceProfilerStringSerializer::GetDynamicStateName( VkDynamicState state ) const
     {
         return MapValueToString( g_scVulkanDynamicStateNames, state );
     }
@@ -1101,7 +1089,7 @@ namespace Profiler
         GetMemoryPropertyFlagNames
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetMemoryPropertyFlagNames( VkMemoryPropertyFlags flags, const char* separator ) const
+    String DeviceProfilerStringSerializer::GetMemoryPropertyFlagNames( VkMemoryPropertyFlags flags, const char* separator ) const
     {
         return MapFlagsToString( g_scVulkanMemoryPropertyFlagNames, flags, separator );
     }
@@ -1112,7 +1100,7 @@ namespace Profiler
         GetBufferUsageFlagNames
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetBufferUsageFlagNames( VkBufferUsageFlags flags, const char* separator ) const
+    String DeviceProfilerStringSerializer::GetBufferUsageFlagNames( VkBufferUsageFlags flags, const char* separator ) const
     {
         return MapFlagsToString( g_scVulkanBufferUsageFlagNames, flags, separator );
     }
@@ -1123,7 +1111,7 @@ namespace Profiler
         GetImageUsageFlagNames
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetImageUsageFlagNames( VkImageUsageFlags flags, const char* separator ) const
+    String DeviceProfilerStringSerializer::GetImageUsageFlagNames( VkImageUsageFlags flags, const char* separator ) const
     {
         return MapFlagsToString( g_scVulkanImageUsageFlagNames, flags, separator );
     }
@@ -1134,23 +1122,25 @@ namespace Profiler
         GetImageTypeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetImageTypeName( VkImageType type, VkImageCreateFlags flags, uint32_t arrayLayers ) const
+    String DeviceProfilerStringSerializer::GetImageTypeName( VkImageType type, VkImageCreateFlags flags, uint32_t arrayLayers ) const
     {
         auto imageTypeName = g_scVulkanImageTypeNames[type];
-        if( imageTypeName.empty() )
-            return fmt::format( "Unknown ({})", static_cast<uint32_t>( type ) );
+        if( !imageTypeName )
+        {
+            return Str::Format( "Unknown ({})", static_cast<uint32_t>( type ) );
+        }
 
-        std::string typeName( imageTypeName );
+        String typeName( imageTypeName );
 
         if( flags & VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT )
         {
-            typeName += " Cube";
+            typeName.append( " Cube" );
             arrayLayers /= 6;
         }
 
         if( arrayLayers > 1 )
         {
-            typeName += " Array";
+            typeName.append( " Array" );
         }
 
         return typeName;
@@ -1162,7 +1152,7 @@ namespace Profiler
         GetImageTilingName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetImageTilingName( VkImageTiling tiling ) const
+    String DeviceProfilerStringSerializer::GetImageTilingName( VkImageTiling tiling ) const
     {
         return MapValueToString( g_scVulkanImageTilingNames, tiling, "Unknown tiling ({})" );
     }
@@ -1173,7 +1163,7 @@ namespace Profiler
         GetImageTypeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetImageAspectFlagNames( VkImageAspectFlags flags, const char* separator ) const
+    String DeviceProfilerStringSerializer::GetImageAspectFlagNames( VkImageAspectFlags flags, const char* separator ) const
     {
         return MapFlagsToString( g_scVulkanImageAspectFlagNames, flags, separator );
     }
@@ -1184,7 +1174,7 @@ namespace Profiler
         GetCopyAccelerationStructureModeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetCopyAccelerationStructureModeName( VkCopyAccelerationStructureModeKHR mode ) const
+    String DeviceProfilerStringSerializer::GetCopyAccelerationStructureModeName( VkCopyAccelerationStructureModeKHR mode ) const
     {
         return MapValueToString( g_scVulkanCopyAccelerationStructureModeNames, mode, "Unknown mode ({})" );
     }
@@ -1195,7 +1185,7 @@ namespace Profiler
         GetAccelerationStructureTypeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetAccelerationStructureTypeName( VkAccelerationStructureTypeKHR type ) const
+    String DeviceProfilerStringSerializer::GetAccelerationStructureTypeName( VkAccelerationStructureTypeKHR type ) const
     {
         return MapValueToString( g_scVulkanAccelerationStructureTypeNames, type, "Unknown type ({})" );
     }
@@ -1206,7 +1196,7 @@ namespace Profiler
         GetAccelerationStructureTypeFlagNames
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetAccelerationStructureTypeFlagNames( VkProfilerAccelerationStructureTypeFlagsEXT flags, const char* separator ) const
+    String DeviceProfilerStringSerializer::GetAccelerationStructureTypeFlagNames( VkProfilerAccelerationStructureTypeFlagsEXT flags, const char* separator ) const
     {
         return MapFlagsToString( g_scProfilerAccelerationStructureTypeFlagNames, flags, separator );
     }
@@ -1217,7 +1207,7 @@ namespace Profiler
         GetBuildAccelerationStructureFlagNames
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetBuildAccelerationStructureFlagNames( VkBuildAccelerationStructureFlagsKHR flags, const char* separator ) const
+    String DeviceProfilerStringSerializer::GetBuildAccelerationStructureFlagNames( VkBuildAccelerationStructureFlagsKHR flags, const char* separator ) const
     {
         return MapFlagsToString( g_scVulkanBuildAccelerationStructureFlagNames, flags, separator );
     }
@@ -1228,7 +1218,7 @@ namespace Profiler
         GetBuildAccelerationStructureModeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetBuildAccelerationStructureModeName( VkBuildAccelerationStructureModeKHR mode ) const
+    String DeviceProfilerStringSerializer::GetBuildAccelerationStructureModeName( VkBuildAccelerationStructureModeKHR mode ) const
     {
         return MapValueToString( g_scVulkanBuildAccelerationStructureModeNames, mode, "Unknown mode ({})" );
     }
@@ -1239,7 +1229,7 @@ namespace Profiler
         GetCopyMicromapModeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetCopyMicromapModeName( VkCopyMicromapModeEXT mode ) const
+    String DeviceProfilerStringSerializer::GetCopyMicromapModeName( VkCopyMicromapModeEXT mode ) const
     {
         return MapValueToString( g_scVulkanCopyMicromapModeNames, mode, "Unknown mode ({})" );
     }
@@ -1250,7 +1240,7 @@ namespace Profiler
         GetMicromapTypeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetMicromapTypeName( VkMicromapTypeEXT type ) const
+    String DeviceProfilerStringSerializer::GetMicromapTypeName( VkMicromapTypeEXT type ) const
     {
         return MapValueToString( g_scVulkanMicromapTypeNames, type, "Unknown type ({})" );
     }
@@ -1261,7 +1251,7 @@ namespace Profiler
         GetMicromapTypeFlagNames
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetMicromapTypeFlagNames( VkFlags flags, const char* separator ) const
+    String DeviceProfilerStringSerializer::GetMicromapTypeFlagNames( VkFlags flags, const char* separator ) const
     {
         return MapFlagsToString( g_scProfilerMicromapTypeFlagNames, flags, separator );
     }
@@ -1272,7 +1262,7 @@ namespace Profiler
         GetBuildMicromapModeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetBuildMicromapModeName( VkBuildMicromapModeEXT mode ) const
+    String DeviceProfilerStringSerializer::GetBuildMicromapModeName( VkBuildMicromapModeEXT mode ) const
     {
         return MapValueToString( g_scVulkanBuildMicromapModeNames, mode, "Unknown mode ({})" );
     }
@@ -1283,7 +1273,7 @@ namespace Profiler
         GetBuildMicromapFlagNames
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetBuildMicromapFlagNames( VkBuildMicromapFlagsEXT flags, const char* separator ) const
+    String DeviceProfilerStringSerializer::GetBuildMicromapFlagNames( VkBuildMicromapFlagsEXT flags, const char* separator ) const
     {
         return MapFlagsToString( g_scVulkanBuildMicromapFlagNames, flags, separator );
     }
@@ -1294,7 +1284,7 @@ namespace Profiler
         GetGeometryTypeName
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetGeometryTypeName( VkGeometryTypeKHR type ) const
+    String DeviceProfilerStringSerializer::GetGeometryTypeName( VkGeometryTypeKHR type ) const
     {
         return MapValueToString( g_scVulkanGeometryTypeNames, type, "Unknown type ({})" );
     }
@@ -1305,7 +1295,7 @@ namespace Profiler
         GetGeometryFlagNames
 
     \***********************************************************************************/
-    std::string DeviceProfilerStringSerializer::GetGeometryFlagNames( VkGeometryFlagsKHR flags, const char* separator ) const
+    String DeviceProfilerStringSerializer::GetGeometryFlagNames( VkGeometryFlagsKHR flags, const char* separator ) const
     {
         return MapFlagsToString( g_scVulkanGeometryFlagNames, flags, separator );
     }
