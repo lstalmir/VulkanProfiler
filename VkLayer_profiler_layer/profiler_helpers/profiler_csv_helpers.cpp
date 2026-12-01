@@ -401,7 +401,7 @@ namespace Profiler
                     std::string_view name =
                         ( quoted ? header.substr( colon + 2, header.length() - colon - 3 )
                                  : header.substr( colon + 1 ) );
-                    ProfilerStringFunctions::CopyString( property.shortName, name.data(), name.length() );
+                    Str::Copy( property.shortName, name.data(), name.length() );
 
                     m_Properties.push_back( property );
                 }

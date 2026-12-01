@@ -707,7 +707,7 @@ namespace Profiler
 
         char pointer[19] = "0x0000000000000000";
         char* pPointerStr = pointer + 2;
-        ProfilerStringFunctions::Hex( pPointerStr, static_cast<uint64_t>( reinterpret_cast<uintptr_t>( ptr ) ) );
+        Str::Hex( pPointerStr, static_cast<uint64_t>( reinterpret_cast<uintptr_t>( ptr ) ) );
 
         return pointer;
     }
@@ -777,9 +777,9 @@ namespace Profiler
 
         char color[8] = "#XXXXXX";
         char* pColorStr = color + 1;
-        pColorStr = ProfilerStringFunctions::Hex( pColorStr, R );
-        pColorStr = ProfilerStringFunctions::Hex( pColorStr, G );
-        pColorStr = ProfilerStringFunctions::Hex( pColorStr, B );
+        pColorStr = Str::Hex( pColorStr, R );
+        pColorStr = Str::Hex( pColorStr, G );
+        pColorStr = Str::Hex( pColorStr, B );
 
         return color;
     }
