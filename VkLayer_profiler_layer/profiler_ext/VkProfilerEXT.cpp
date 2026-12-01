@@ -721,17 +721,8 @@ VKAPI_ATTR VkResult VKAPI_CALL vkEnumerateProfilerPerformanceCounterPropertiesEX
     const uint32_t maxPropertyCount = std::min( *pProfilerMetricCount, propertyCount );
     for( uint32_t i = 0; i < maxPropertyCount; ++i )
     {
-        Str::Copy(
-            pProfilerMetricProperties[i].shortName,
-            std::size( pProfilerMetricProperties[i].shortName ),
-            properties[i].shortName,
-            std::size( properties[i].shortName ) );
-
-        Str::Copy(
-            pProfilerMetricProperties[i].description,
-            std::size( pProfilerMetricProperties[i].description ),
-            properties[i].description,
-            std::size( properties[i].description ) );
+        Str::Copy( pProfilerMetricProperties[i].shortName, properties[i].shortName, std::size( properties[i].shortName ) );
+        Str::Copy( pProfilerMetricProperties[i].description, properties[i].description, std::size( properties[i].description ) );
 
         pProfilerMetricProperties[i].storage = properties[i].storage;
         pProfilerMetricProperties[i].unit = properties[i].unit;
@@ -779,11 +770,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkEnumerateProfilerPerformanceMetricsSetsEXT(
     const uint32_t maxMetricsSetCount = std::min( *pMetricsSetCount, metricsSetCount );
     for( uint32_t i = 0; i < maxMetricsSetCount; ++i )
     {
-        Str::Copy(
-            pMetricSets[i].name,
-            std::size( pMetricSets[i].name ),
-            properties[i].name,
-            std::size( properties[i].name ) );
+        Str::Copy( pMetricSets[i].name, properties[i].name, std::size( properties[i].name ) );
 
         pMetricSets[i].metricsCount = properties[i].metricsCount;
     }

@@ -366,6 +366,29 @@ namespace Profiler::Str
     /*************************************************************************\
 
     Function:
+        CharLower
+
+    Description:
+        Convert character to lower case.
+
+    \*************************************************************************/
+    template<typename CharT>
+    inline constexpr CharT CharLower( CharT ch )
+    {
+        if( ch >= static_cast<CharT>( 'A' ) && ch <= static_cast<CharT>( 'Z' ) )
+        {
+            // Constexpr path for ASCII characters.
+            return ch + ( static_cast<CharT>( 'a' ) - static_cast<CharT>( 'A' ) );
+        }
+        else
+        {
+            return static_cast<CharT>( std::tolower( static_cast<int>( ch ) ) );
+        }
+    }
+
+    /*************************************************************************\
+
+    Function:
         CharEquals
 
     Description:
@@ -385,15 +408,7 @@ namespace Profiler::Str
         }
         else if constexpr( caseSensitivity == CaseInsensitive )
         {
-            if( ch1 < 128 && ch2 < 128 )
-            {
-                // Constexpr path for ASCII characters.
-                return ( ( ch1 | 0x20 ) == ( ch2 | 0x20 ) );
-            }
-            else
-            {
-                return std::tolower( static_cast<int>( ch1 ) ) == std::tolower( static_cast<int>( ch2 ) );
-            }
+            return CharLower( ch1 ) == CharLower( ch2 );
         }
         else
         {
@@ -413,18 +428,42 @@ namespace Profiler::Str
     template<CaseSensitivity caseSensitivity, typename CharT>
     inline constexpr bool Equals( const CharT* pStr1, const CharT* pStr2 )
     {
-        while( *pStr1 && *pStr2 )
+        while( *pStr1 && *pStr2 && CharEquals<caseSensitivity>( *pStr1, *pStr2 ) )
         {
-            if( !CharEquals<caseSensitivity>( *pStr1, *pStr2 ) )
-            {
-                return false;
-            }
-
             pStr1++;
             pStr2++;
         }
 
         return ( *pStr1 == 0 ) && ( *pStr2 == 0 );
+    }
+
+    /*************************************************************************\
+
+    Function:
+        Equals
+
+    Description:
+        Check if two strings are equal.
+
+    \*************************************************************************/
+    template<typename CharT>
+    inline constexpr bool Equals( const CharT* pStr1, const CharT* pStr2, CaseSensitivity caseSensitivity = CaseSensitive )
+    {
+        switch( caseSensitivity )
+        {
+        case CaseSensitive:
+        {
+            return Equals<CaseSensitive>( pStr1, pStr2 );
+        }
+        case CaseInsensitive:
+        {
+            return Equals<CaseInsensitive>( pStr1, pStr2 );
+        }
+        default:
+        {
+            return false;
+        }
+        }
     }
 
     /*************************************************************************\
@@ -484,7 +523,7 @@ namespace Profiler::Str
 
     \*************************************************************************/
     template<typename CharT>
-    inline constexpr size_t Find( const CharT* pStr, const CharT* pSubstr, CaseSensitivity caseSensitivity )
+    inline constexpr size_t Find( const CharT* pStr, const CharT* pSubstr, CaseSensitivity caseSensitivity = CaseSensitive )
     {
         switch( caseSensitivity )
         {

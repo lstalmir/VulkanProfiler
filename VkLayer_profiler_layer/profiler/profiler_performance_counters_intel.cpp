@@ -1552,7 +1552,7 @@ namespace Profiler
         assert( properties.sType == VK_STRUCTURE_TYPE_PROFILER_PERFORMANCE_METRICS_SET_PROPERTIES_2_EXT );
         assert( properties.pNext == nullptr );
 
-        Str::Copy( properties.name, set.m_pMetricSetParams->ShortName, -1 );
+        Str::Copy( properties.name, set.m_pMetricSetParams->ShortName, SIZE_MAX );
 
         properties.metricsCount = static_cast<uint32_t>( set.m_Counters.size() );
     }
@@ -1573,9 +1573,9 @@ namespace Profiler
         assert( properties.sType == VK_STRUCTURE_TYPE_PROFILER_PERFORMANCE_COUNTER_PROPERTIES_2_EXT );
         assert( properties.pNext == nullptr );
 
-        Str::Copy( properties.shortName, counter.m_pMetricParams->ShortName, -1 );
-        Str::Copy( properties.category, counter.m_pMetricParams->GroupName, -1 );
-        Str::Copy( properties.description, counter.m_pMetricParams->LongName, -1 );
+        Str::Copy( properties.shortName, counter.m_pMetricParams->ShortName, SIZE_MAX );
+        Str::Copy( properties.category, counter.m_pMetricParams->GroupName, SIZE_MAX );
+        Str::Copy( properties.description, counter.m_pMetricParams->LongName, SIZE_MAX );
 
         properties.flags = 0;
         properties.unit = counter.m_Unit;
