@@ -94,10 +94,10 @@ namespace Profiler
                     VK_TOOL_PURPOSE_PROFILING_BIT |
                     VK_TOOL_PURPOSE_DEBUG_MARKERS_BIT_EXT;
 
-                ProfilerStringFunctions::CopyString( toolProperties.name, VK_LAYER_profiler_product_name );
-                ProfilerStringFunctions::CopyString( toolProperties.version, VK_LAYER_profiler_ver );
-                ProfilerStringFunctions::CopyString( toolProperties.description, VK_LAYER_profiler_desc );
-                ProfilerStringFunctions::CopyString( toolProperties.layer, VK_LAYER_profiler_name );
+                Str::Copy( toolProperties.name, VK_LAYER_profiler_product_name );
+                Str::Copy( toolProperties.version, VK_LAYER_profiler_ver );
+                Str::Copy( toolProperties.description, VK_LAYER_profiler_desc );
+                Str::Copy( toolProperties.layer, VK_LAYER_profiler_name );
 
                 ( *pOutToolCount )++;
             }

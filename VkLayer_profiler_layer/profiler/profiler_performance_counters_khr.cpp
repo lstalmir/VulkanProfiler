@@ -869,17 +869,8 @@ namespace Profiler
         const MetricsSet& metricsSet,
         VkProfilerPerformanceMetricsSetProperties2EXT& properties )
     {
-        ProfilerStringFunctions::CopyString(
-            properties.name,
-            std::size( properties.name ),
-            metricsSet.m_Name.c_str(),
-            metricsSet.m_Name.length() );
-
-        ProfilerStringFunctions::CopyString(
-            properties.description,
-            std::size( properties.description ),
-            metricsSet.m_Description.c_str(),
-            metricsSet.m_Description.length() );
+        Str::Copy( properties.name, metricsSet.m_Name.c_str(), metricsSet.m_Name.length() );
+        Str::Copy( properties.description, metricsSet.m_Description.c_str(), metricsSet.m_Description.length() );
 
         properties.metricsCount = static_cast<uint32_t>( metricsSet.m_CounterIndices.size() );
     }
@@ -897,23 +888,9 @@ namespace Profiler
         const Counter& counter,
         VkProfilerPerformanceCounterProperties2EXT& properties )
     {
-        ProfilerStringFunctions::CopyString(
-            properties.shortName,
-            std::size( properties.shortName ),
-            counter.m_Name.c_str(),
-            counter.m_Name.length() );
-
-        ProfilerStringFunctions::CopyString(
-            properties.category,
-            std::size( properties.category ),
-            counter.m_Category.c_str(),
-            counter.m_Category.length() );
-
-        ProfilerStringFunctions::CopyString(
-            properties.description,
-            std::size( properties.description ),
-            counter.m_Description.c_str(),
-            counter.m_Description.length() );
+        Str::Copy( properties.shortName, counter.m_Name.c_str(), counter.m_Name.length() );
+        Str::Copy( properties.category, counter.m_Category.c_str(), counter.m_Category.length() );
+        Str::Copy( properties.description, counter.m_Description.c_str(), counter.m_Description.length() );
 
         properties.flags = counter.m_Flags;
         properties.unit = counter.m_Unit;

@@ -1270,15 +1270,8 @@ namespace Profiler
         assert( properties.sType == VK_STRUCTURE_TYPE_PROFILER_PERFORMANCE_METRICS_SET_PROPERTIES_2_EXT );
         assert( properties.pNext == nullptr );
 
-        ProfilerStringFunctions::CopyString(
-            properties.name,
-            metricsSet.m_Name.c_str(),
-            metricsSet.m_Name.length() );
-
-        ProfilerStringFunctions::CopyString(
-            properties.description,
-            metricsSet.m_Description.c_str(),
-            metricsSet.m_Description.length() );
+        Str::Copy( properties.name, metricsSet.m_Name.c_str(), metricsSet.m_Name.length() );
+        Str::Copy( properties.description, metricsSet.m_Description.c_str(), metricsSet.m_Description.length() );
 
         properties.metricsCount = static_cast<uint32_t>( metricsSet.m_CounterIndices.size() );
     }
@@ -1299,15 +1292,8 @@ namespace Profiler
         assert( properties.sType == VK_STRUCTURE_TYPE_PROFILER_PERFORMANCE_COUNTER_PROPERTIES_2_EXT );
         assert( properties.pNext == nullptr );
 
-        ProfilerStringFunctions::CopyString(
-            properties.shortName,
-            counter.m_Name.c_str(),
-            counter.m_Name.length() );
-
-        ProfilerStringFunctions::CopyString(
-            properties.description,
-            counter.m_Description.c_str(),
-            counter.m_Description.length() );
+        Str::Copy( properties.shortName, counter.m_Name.c_str(), counter.m_Name.length() );
+        Str::Copy( properties.description, counter.m_Description.c_str(), counter.m_Description.length() );
 
         properties.flags = 0;
         properties.unit = counter.m_Unit;

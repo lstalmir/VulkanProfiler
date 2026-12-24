@@ -51,7 +51,7 @@ namespace Profiler
         if( m_Queue != VK_NULL_HANDLE )
         {
             char queueHexHandle[32] = "VkQueue 0x";
-            ProfilerStringFunctions::Hex( queueHexHandle + 10, reinterpret_cast<uint64_t>( m_Queue ) );
+            Str::Hex( queueHexHandle + 10, reinterpret_cast<uint64_t>( m_Queue ) );
 
             builder.Add( "tid", std::string_view( queueHexHandle ) );
         }

@@ -89,21 +89,21 @@ namespace Profiler
                 sizeof( InternalRepresentation ) * internalRepresentationsCount;
 
             // Reserve space for name and description of the executable.
-            requiredSize += strlen( pProperties->name ) + 1;
-            requiredSize += strlen( pProperties->description ) + 1;
+            requiredSize += Str::Length( pProperties->name ) + 1;
+            requiredSize += Str::Length( pProperties->description ) + 1;
 
             // Reserve space for names and descriptions of shader statistics.
             for( uint32_t i = 0; i < statisticsCount; ++i )
             {
-                requiredSize += strlen( pStatistics[i].name ) + 1;
-                requiredSize += strlen( pStatistics[i].description ) + 1;
+                requiredSize += Str::Length( pStatistics[i].name ) + 1;
+                requiredSize += Str::Length( pStatistics[i].description ) + 1;
             }
 
             // Reserve space for names, descriptions and data of internal representations.
             for( uint32_t i = 0; i < internalRepresentationsCount; ++i )
             {
-                requiredSize += strlen( pInternalRepresentations[i].name ) + 1;
-                requiredSize += strlen( pInternalRepresentations[i].description ) + 1;
+                requiredSize += Str::Length( pInternalRepresentations[i].name ) + 1;
+                requiredSize += Str::Length( pInternalRepresentations[i].description ) + 1;
                 requiredSize += pInternalRepresentations[i].dataSize;
             }
 
@@ -189,7 +189,7 @@ namespace Profiler
         \*******************************************************************************/
         uint32_t AddString( const char* pString, uint32_t& offset, size_t sizeOfThis )
         {
-            return AddData( pString, strlen( pString ) + 1, offset, sizeOfThis );
+            return AddData( pString, Str::BufferSize( pString ), offset, sizeOfThis );
         }
 
         /*******************************************************************************\
@@ -478,7 +478,7 @@ namespace Profiler
                 else if( opcode == SpvOpString && opcodeLength > 2 )
                 {
                     const char* pString = reinterpret_cast<const char*>( pCurrentWord + 2 );
-                    if( strlen( pString ) > 0 )
+                    if( Str::Length( pString ) > 0 )
                     {
                         pStringMap.emplace( *( pCurrentWord + 1 ), reinterpret_cast<const char*>( pCurrentWord + 2 ) );
                     }

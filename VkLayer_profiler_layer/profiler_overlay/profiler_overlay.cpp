@@ -3226,7 +3226,7 @@ namespace Profiler
 
             for( size_t metricIndex = 0; metricIndex < metricsCount; ++metricIndex )
             {
-                if( ProfilerStringFunctions::Find<ProfilerStringFunctions::CaseSensitivity::CaseInsensitive>(
+                if( Str::Find<Str::CaseInsensitive>(
                         pMetrics[metricIndex].shortName,
                         m_PerformanceQueryMetricsFilter.c_str() ) != SIZE_MAX )
                 {
@@ -3285,7 +3285,7 @@ namespace Profiler
                 for( size_t metricIndex = 0; metricIndex < metricsCount; ++metricIndex )
                 {
                     m_ActivePerformanceQueryMetricsFilterResults[metricIndex] =
-                        ProfilerStringFunctions::Find<ProfilerStringFunctions::CaseSensitivity::CaseInsensitive>(
+                        Str::Find<Str::CaseInsensitive>(
                             pMetrics[metricIndex].shortName,
                             m_PerformanceQueryMetricsFilter.c_str() ) != SIZE_MAX;
                 }
@@ -3338,7 +3338,7 @@ namespace Profiler
             pMetricsSet->m_FilterResult = false;
 
             // Match by metrics set name.
-            if( ProfilerStringFunctions::Find<ProfilerStringFunctions::CaseSensitivity::CaseInsensitive>(
+            if( Str::Find<Str::CaseInsensitive>(
                     pMetricsSet->m_Properties.name,
                     m_PerformanceQueryMetricsFilter.c_str() ) != SIZE_MAX )
             {
@@ -3349,7 +3349,7 @@ namespace Profiler
             // Match by metric name.
             for( const auto& metric : pMetricsSet->m_Metrics )
             {
-                if( ProfilerStringFunctions::Find<ProfilerStringFunctions::CaseSensitivity::CaseInsensitive>(
+                if( Str::Find<Str::CaseInsensitive>(
                         metric.shortName,
                         m_PerformanceQueryMetricsFilter.c_str() ) != SIZE_MAX )
                 {
@@ -7302,7 +7302,7 @@ namespace Profiler
         m_FrameBrowserNodeIndexStr.resize(
             (index.GetTreeNodeIndexSize() * sizeof( FrameBrowserTreeNodeIndex::value_type ) * 2) + 1 );
 
-        ProfilerStringFunctions::Hex(
+        Str::Hex(
             m_FrameBrowserNodeIndexStr.data(),
             index.GetTreeNodeIndex(),
             index.GetTreeNodeIndexSize() );
@@ -7814,7 +7814,7 @@ namespace Profiler
                 const std::string pipelineName = m_pStringSerializer->GetName( pipeline, true /*showEntryPoints*/ );
 
                 VkProfilerPerformanceCounterProperties2EXT& pipelineNameInfo = pipelineNames.emplace_back();
-                ProfilerStringFunctions::CopyString( pipelineNameInfo.shortName, pipelineName.c_str(), pipelineName.length() );
+                Str::Copy( pipelineNameInfo.shortName, pipelineName.c_str(), pipelineName.length() );
                 pipelineNameInfo.storage = VK_PROFILER_PERFORMANCE_COUNTER_STORAGE_FLOAT32_EXT;
 
                 VkProfilerPerformanceCounterResultEXT& pipelineDuration = pipelineDurations.emplace_back();

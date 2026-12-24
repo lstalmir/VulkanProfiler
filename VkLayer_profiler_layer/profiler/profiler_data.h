@@ -233,7 +233,7 @@ namespace Profiler
 
         inline void CopyDynamicAllocations( const DeviceProfilerDrawcallDebugLabelBasePayload& other )
         {
-            m_pName = ProfilerStringFunctions::DuplicateString( other.m_pName );
+            m_pName = Str::Duplicate( other.m_pName );
             m_OwnsDynamicAllocations = true;
         }
 
