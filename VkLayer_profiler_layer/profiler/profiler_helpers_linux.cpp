@@ -164,7 +164,7 @@ namespace Profiler
     void ProfilerPlatformFunctions::WriteDebugUnformatted( const char* str )
     {
         [[maybe_unused]]
-        const size_t messageLength = std::strlen( str );
+        const size_t messageLength = Str::Length( str );
         // Output strings must end with newline
         assert( str[ messageLength - 1 ] == '\n' );
 

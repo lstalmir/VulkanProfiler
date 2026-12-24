@@ -2488,9 +2488,7 @@ namespace Profiler
         // Grab the latest handle to the object.
         object = GetObjectHandle( object );
         
-        // VK_EXT_debug_utils
-        // Revision 2 (2020-04-03): pObjectName can be nullptr
-        if( (pName) && (std::strlen( pName ) > 0) )
+        if( Str::Length( pName ) > 0 )
         {
             m_ObjectNames.insert_or_assign( object, pName );
         }

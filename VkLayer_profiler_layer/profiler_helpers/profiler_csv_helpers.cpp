@@ -72,7 +72,7 @@ namespace Profiler
     {
         for( const auto& pair : g_StorageNames )
         {
-            if( strncmp( pair.second, name.data(), name.length() ) == 0 )
+            if( Str::Equals( pair.second, name.data(), name.length() ) )
             {
                 return pair.first;
             }

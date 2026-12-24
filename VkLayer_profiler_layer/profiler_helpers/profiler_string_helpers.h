@@ -152,8 +152,7 @@ namespace Profiler::Str
         Calculate length of a null-terminated string.
 
     \*************************************************************************/
-    template<typename CharT>
-    inline constexpr size_t Length( const CharT* const& pString )
+    inline constexpr size_t Length( const char* pString )
     {
         size_t length = 0;
         if( pString != nullptr )
@@ -169,6 +168,20 @@ namespace Profiler::Str
     /*************************************************************************\
 
     Function:
+        BufferSize
+
+    Description:
+        Calculate buffer size of a string, including the null terminator.
+
+    \*************************************************************************/
+    inline constexpr size_t BufferSize( const char* pString )
+    {
+        return pString ? ( Length( pString ) + 1 ) : 0;
+    }
+
+    /*************************************************************************\
+
+    Function:
         Copy
 
     Description:
@@ -176,8 +189,7 @@ namespace Profiler::Str
         The destination buffer size must be provided to avoid buffer overruns.
 
     \*************************************************************************/
-    template<typename CharT>
-    inline void Copy( CharT* pDst, size_t dstSize, const CharT* pSrc, size_t srcSize )
+    inline constexpr void Copy( char* pDst, size_t dstSize, const char* pSrc, size_t srcSize )
     {
         if( dstSize > 0 )
         {
@@ -208,24 +220,20 @@ namespace Profiler::Str
         }
     }
 
-    template<typename CharT, size_t dstSize, size_t srcSize>
-    inline void Copy( CharT ( &dst )[dstSize], const CharT ( &src )[srcSize] )
+    template<size_t dstSize, size_t srcSize>
+    inline constexpr void Copy( char ( &dst )[dstSize], const char ( &src )[srcSize] )
     {
-        static_assert( dstSize >= srcSize,
-            "The destination buffer is insufficient to receive a full copy of the string. "
-            "The resulting string would be truncated." );
-
         Copy( dst, dstSize, src, srcSize );
     }
 
-    template<typename CharT, size_t dstSize>
-    inline void Copy( CharT ( &dst )[dstSize], const CharT* pSrc, size_t srcSize )
+    template<size_t dstSize>
+    inline constexpr void Copy( char ( &dst )[dstSize], const char* pSrc, size_t srcSize )
     {
         Copy( dst, dstSize, pSrc, srcSize );
     }
 
-    template<typename CharT, size_t srcSize>
-    inline void Copy( CharT* pDst, size_t dstSize, const CharT ( &src )[srcSize] )
+    template<size_t srcSize>
+    inline constexpr void Copy( char* pDst, size_t dstSize, const char ( &src )[srcSize] )
     {
         Copy( pDst, dstSize, src, srcSize );
     }
@@ -239,8 +247,7 @@ namespace Profiler::Str
         Copy string from source to newly allocated buffer, ensuring null-termination.
 
     \*************************************************************************/
-    template<typename CharT>
-    inline CharT* Duplicate( const CharT* pString, size_t maxCount )
+    inline char* Duplicate( const char* pString, size_t maxCount )
     {
         if( maxCount == 0 )
         {
@@ -249,7 +256,7 @@ namespace Profiler::Str
         }
 
         // Allocate space for the duplicated string.
-        CharT* pDuplicated = static_cast<CharT*>( malloc( ( maxCount + 1 ) * sizeof( CharT ) ) );
+        char* pDuplicated = static_cast<char*>( malloc( maxCount * sizeof( char ) ) );
         if( pDuplicated == nullptr )
         {
             // Failed to duplicate the string.
@@ -257,21 +264,20 @@ namespace Profiler::Str
         }
 
         // Copy the source string to the new string.
-        Copy( pDuplicated, maxCount + 1, pString, maxCount );
+        Copy( pDuplicated, maxCount, pString, maxCount );
 
         return pDuplicated;
     }
 
-    template<typename CharT, size_t srcSize>
-    inline CharT* Duplicate( const CharT ( &string )[srcSize] )
+    inline char* Duplicate( const char* pString )
     {
-        return Duplicate( string, Length( string ) );
+        return Duplicate( pString, BufferSize( pString ) );
     }
 
-    template<typename CharT>
-    inline CharT* Duplicate( const CharT* const& pString )
+    template<size_t srcSize>
+    inline char* Duplicate( const char ( &src )[srcSize] )
     {
-        return Duplicate( pString, Length( pString ) );
+        return Duplicate( src, srcSize );
     }
 
     /*************************************************************************\
@@ -283,15 +289,14 @@ namespace Profiler::Str
         Append string to the end of the destination buffer, ensuring null-termination.
 
     \*************************************************************************/
-    template<typename CharT>
-    inline CharT* Append( CharT* pBuffer, const CharT* pString )
+    inline char* Append( char* pDst, const char* pString )
     {
         while( *pString )
         {
-            *pBuffer++ = *pString++;
+            *pDst++ = *pString++;
         }
-        *pBuffer = 0;
-        return pBuffer;
+        *pDst = 0;
+        return pDst;
     }
 
     /*************************************************************************\
@@ -303,8 +308,7 @@ namespace Profiler::Str
         Append character to the end of the destination buffer, ensuring null-termination.
 
     \*************************************************************************/
-    template<typename CharT>
-    inline CharT* Append( CharT* pBuffer, CharT ch )
+    inline char* Append( char* pBuffer, char ch )
     {
         *pBuffer++ = ch;
         *pBuffer = 0;
@@ -320,8 +324,8 @@ namespace Profiler::Str
         Return hexadecimal representation of the given value in the provided buffer.
 
     \*************************************************************************/
-    template<typename CharT, typename T>
-    inline std::enable_if_t<std::is_integral_v<T>, CharT*> Hex( CharT* pBuffer, T value )
+    template<typename T>
+    inline std::enable_if_t<std::is_integral_v<T>, char*> Hex( char* pBuffer, T value )
     {
         static constexpr size_t bitcount = sizeof( T ) * 8;
         static constexpr size_t wordcount = bitcount / 4;
@@ -347,8 +351,8 @@ namespace Profiler::Str
         Return hexadecimal representation of the given data in the provided buffer.
 
     \*************************************************************************/
-    template<typename CharT, typename T>
-    inline CharT* Hex( CharT* pBuffer, const T* pData, size_t dataCount = 1 )
+    template<typename T>
+    inline char* Hex( char* pBuffer, const T* pData, size_t dataCount = 1 )
     {
         const size_t dataSize = dataCount * sizeof( T );
 
@@ -372,17 +376,16 @@ namespace Profiler::Str
         Convert character to lower case.
 
     \*************************************************************************/
-    template<typename CharT>
-    inline constexpr CharT CharLower( CharT ch )
+    inline constexpr char CharLower( char ch )
     {
-        if( ch >= static_cast<CharT>( 'A' ) && ch <= static_cast<CharT>( 'Z' ) )
+        if( ch >= 'A' && ch <= 'Z' )
         {
             // Constexpr path for ASCII characters.
-            return ch + ( static_cast<CharT>( 'a' ) - static_cast<CharT>( 'A' ) );
+            return ch + ( 'a' - 'A' );
         }
         else
         {
-            return static_cast<CharT>( std::tolower( static_cast<int>( ch ) ) );
+            return static_cast<char>( std::tolower( static_cast<int>( ch ) ) );
         }
     }
 
@@ -395,8 +398,8 @@ namespace Profiler::Str
         Check if two characters are equal.
 
     \*************************************************************************/
-    template<CaseSensitivity caseSensitivity, typename CharT>
-    inline constexpr bool CharEquals( CharT ch1, CharT ch2 )
+    template<CaseSensitivity caseSensitivity>
+    inline constexpr bool CharEquals( char ch1, char ch2 )
     {
         static_assert(
             caseSensitivity == CaseSensitive || caseSensitivity == CaseInsensitive,
@@ -425,8 +428,8 @@ namespace Profiler::Str
         Check if two strings are equal.
 
     \*************************************************************************/
-    template<CaseSensitivity caseSensitivity, typename CharT>
-    inline constexpr bool Equals( const CharT* pStr1, const CharT* pStr2 )
+    template<CaseSensitivity caseSensitivity>
+    inline constexpr bool Equals( const char* pStr1, const char* pStr2 )
     {
         while( *pStr1 && *pStr2 && CharEquals<caseSensitivity>( *pStr1, *pStr2 ) )
         {
@@ -446,8 +449,29 @@ namespace Profiler::Str
         Check if two strings are equal.
 
     \*************************************************************************/
-    template<typename CharT>
-    inline constexpr bool Equals( const CharT* pStr1, const CharT* pStr2, CaseSensitivity caseSensitivity = CaseSensitive )
+    template<CaseSensitivity caseSensitivity>
+    inline constexpr bool Equals( const char* pStr1, const char* pStr2, size_t maxCount )
+    {
+        while( maxCount > 0 && *pStr1 && *pStr2 && CharEquals<caseSensitivity>( *pStr1, *pStr2 ) )
+        {
+            pStr1++;
+            pStr2++;
+            maxCount--;
+        }
+
+        return ( maxCount == 0 ) || ( *pStr1 == 0 && *pStr2 == 0 );
+    }
+
+    /*************************************************************************\
+
+    Function:
+        Equals
+
+    Description:
+        Check if two strings are equal.
+
+    \*************************************************************************/
+    inline constexpr bool Equals( const char* pStr1, const char* pStr2, CaseSensitivity caseSensitivity = CaseSensitive )
     {
         switch( caseSensitivity )
         {
@@ -469,6 +493,34 @@ namespace Profiler::Str
     /*************************************************************************\
 
     Function:
+        Equals
+
+    Description:
+        Check if two strings are equal.
+
+    \*************************************************************************/
+    inline constexpr bool Equals( const char* pStr1, const char* pStr2, size_t maxCount, CaseSensitivity caseSensitivity = CaseSensitive )
+    {
+        switch( caseSensitivity )
+        {
+        case CaseSensitive:
+        {
+            return Equals<CaseSensitive>( pStr1, pStr2, maxCount );
+        }
+        case CaseInsensitive:
+        {
+            return Equals<CaseInsensitive>( pStr1, pStr2, maxCount );
+        }
+        default:
+        {
+            return false;
+        }
+        }
+    }
+
+    /*************************************************************************\
+
+    Function:
         Find
 
     Description:
@@ -476,8 +528,8 @@ namespace Profiler::Str
         If the substring is not found, SIZE_MAX is returned.
 
     \*************************************************************************/
-    template<CaseSensitivity caseSensitivity, typename CharT>
-    inline constexpr size_t Find( const CharT* pStr, const CharT* pSubstr )
+    template<CaseSensitivity caseSensitivity>
+    inline constexpr size_t Find( const char* pStr, const char* pSubstr )
     {
         if( *pSubstr == 0 )
         {
@@ -485,14 +537,14 @@ namespace Profiler::Str
             return 0;
         }
 
-        const CharT* pStrCur = pStr;
+        const char* pStrCur = pStr;
         while( *pStrCur )
         {
             if( CharEquals<caseSensitivity>( *pStrCur, *pSubstr ) )
             {
                 // Potential match
-                const CharT* pStrMatch = pStrCur;
-                const CharT* pSubstrMatch = pSubstr;
+                const char* pStrMatch = pStrCur;
+                const char* pSubstrMatch = pSubstr;
                 while( *pStrMatch && *pSubstrMatch && CharEquals<caseSensitivity>( *pStrMatch, *pSubstrMatch ) )
                 {
                     pStrMatch++;
@@ -522,8 +574,7 @@ namespace Profiler::Str
         If the substring is not found, SIZE_MAX is returned.
 
     \*************************************************************************/
-    template<typename CharT>
-    inline constexpr size_t Find( const CharT* pStr, const CharT* pSubstr, CaseSensitivity caseSensitivity = CaseSensitive )
+    inline constexpr size_t Find( const char* pStr, const char* pSubstr, CaseSensitivity caseSensitivity = CaseSensitive )
     {
         switch( caseSensitivity )
         {

@@ -420,7 +420,7 @@ namespace Profiler
 
         void Add( const char* pStr )
         {
-            const size_t length = ( pStr ? strlen( pStr ) : 0 );
+            const size_t length = Str::Length( pStr );
             Add( length );
             if( pStr )
             {
@@ -428,12 +428,12 @@ namespace Profiler
             }
         }
 
-        void Add( const std::string& str )
+        void Add( const std::string_view& str )
         {
             Add( str.length() );
             if( !str.empty() )
             {
-                Add( str.c_str(), str.length() );
+                Add( str.data(), str.length() );
             }
         }
 

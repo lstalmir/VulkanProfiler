@@ -842,7 +842,7 @@ namespace Profiler
 
                 // Extract filename of the embedded source.
                 const char* pFilename = parsedSpirv.m_pStrings[ source.m_FilenameStringID ];
-                if( !pFilename || !strlen( pFilename ) )
+                if( !Str::Length( pFilename ) )
                 {
                     pFilename = "Source";
                 }
@@ -984,7 +984,7 @@ namespace Profiler
                             if( spvcResult == SPVC_SUCCESS )
                             {
                                 AddShaderRepresentation(
-                                    tabName.c_str(), pSource, strlen( pSource ), shaderFormat );
+                                    tabName.c_str(), pSource, Str::BufferSize( pSource ), shaderFormat );
                             }
                         }
                     }
@@ -1033,7 +1033,7 @@ namespace Profiler
     \***********************************************************************************/
     void OverlayShaderView::AddShaderRepresentation( const char* pName, const void* pData, size_t dataSize, ShaderFormat format )
     {
-        size_t nameSize = strlen( pName ) + 1;
+        size_t nameSize = Str::BufferSize( pName );
 
         // Compute total size required for the shader representation.
         size_t shaderRepresentationSize = sizeof( ShaderRepresentation );
